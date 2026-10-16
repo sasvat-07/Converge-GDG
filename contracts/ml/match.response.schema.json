@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://converge.dev/contracts/ml/match.response.json",
+  "title": "Match response (ML → API)",
+  "type": "object",
+  "required": ["project_id", "matches", "count"],
+  "properties": {
+    "project_id": { "type": "integer" },
+    "count": { "type": "integer", "minimum": 0 },
+    "matches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["resume_id", "final_score", "layer1_capability", "layer2_trust"],
+        "properties": {
+          "resume_id": { "type": "integer" },
+          "final_score": { "type": "number", "minimum": 0, "maximum": 1 },
+          "layer1_capability": {
+            "type": "object",
+            "required": ["capability_score"],
+            "properties": { "capability_score": { "type": "number" } }
+          },
+          "layer2_trust": {
+            "type": "object",
+            "required": ["trust_score"],
+            "properties": { "trust_score": { "type": "number" } }
+          },
+          "ratings": {
+            "type": "object",
+            "properties": { "ratings_count": { "type": "integer", "minimum": 0 } }
+          }
+        }
+      }
+    }
+  }
+}

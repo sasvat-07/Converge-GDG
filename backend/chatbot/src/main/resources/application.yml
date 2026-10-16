@@ -23,6 +23,11 @@ spring:
     virtual:
       enabled: false
 
+logging:
+  pattern:
+    correlation: "[%X{requestId:-}] "
+  include-application-name: false
+
 server:
   forward-headers-strategy: framework # trust X-Forwarded-* from the reverse proxy
   shutdown: graceful
