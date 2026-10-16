@@ -44,7 +44,9 @@ public class GeminiClient {
   public GeminiClient(ConvergeProperties properties, ResumeJson resumeJson) {
     this.config = properties.gemini();
     this.resumeJson = resumeJson;
-    HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
+    HttpClient http = HttpClient.newBuilder()
+            .version(HttpClient.Version.HTTP_1_1)
+            .connectTimeout(Duration.ofSeconds(10)).build();
     JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(http);
     factory.setReadTimeout(config.timeout());
     this.client = RestClient.builder().baseUrl(config.baseUrl()).requestFactory(factory).build();

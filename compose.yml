@@ -1,0 +1,90 @@
+# Local development and CI: the whole Converge stack.
+#
+#   cp .env.example .env            # optional: real keys; defaults work offline
+#   docker compose up --build       # API on :8080, ML service on :8000, Postgres on :5432
+#   cd frontend && npm run dev      # web app on :5173 (proxies /api and /auth to :8080)
+#
+# Without GEMINI_API_KEY resume parsing is reported as unavailable; EMBEDDING_BACKEND=fake makes
+# matching work offline. `docker compose -f compose.yml -f compose.e2e.yml up` adds a Gemini stub.
+name: converge
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: converge
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-converge}
+      POSTGRES_DB: converge_api
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./deploy/postgres/init:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "127.0.0.1:${DB_HOST_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U converge -d converge_api"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  ml-migrate:
+    build: ./converge
+    command: ["python", "manage.py", "migrate", "--noinput"]
+    environment: &ml-env
+      SECRET_KEY: ${ML_SECRET_KEY:-dev-only-ml-secret-key}
+      SERVICE_TOKEN: ${ML_SERVICE_TOKEN:-dev-only-service-token}
+      DB_NAME: converge_ml
+      DB_USER: converge
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-converge}
+      DB_HOST: db
+      DB_PORT: "5432"
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      EMBEDDING_BACKEND: ${EMBEDDING_BACKEND:-fake}
+      ALLOWED_HOSTS: ml,localhost,127.0.0.1
+      LOG_LEVEL: INFO
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  ml:
+    build: ./converge
+    environment: *ml-env
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      ml-migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  api:
+    build: ./backend/chatbot
+    environment:
+      SPRING_PROFILES_ACTIVE: ${API_PROFILE:-prod}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/converge_api
+      SPRING_DATASOURCE_USERNAME: converge
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-converge}
+      CONVERGE_JWT_SECRET: ${JWT_SECRET:-dev-only-jwt-secret-change-me-0123456789abcdef}
+      CONVERGE_ML_BASE_URL: http://ml:8000
+      CONVERGE_ML_SERVICE_TOKEN: ${ML_SERVICE_TOKEN:-dev-only-service-token}
+      CONVERGE_ML_SYNC_INTERVAL: ${ML_SYNC_INTERVAL:-5s}
+      CONVERGE_GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      CONVERGE_GEMINI_BASE_URL: ${GEMINI_BASE_URL:-https://generativelanguage.googleapis.com}
+      CONVERGE_CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://localhost:4173}
+      CONVERGE_AUTH_ALLOWED_EMAIL_DOMAINS: ${ALLOWED_EMAIL_DOMAINS:-}
+      CONVERGE_AUTH_MICROSOFT_ENABLED: ${MICROSOFT_ENABLED:-false}
+      CONVERGE_AUTH_MICROSOFT_CLIENT_ID: ${MICROSOFT_CLIENT_ID:-}
+      CONVERGE_AUTH_MICROSOFT_TENANT_ID: ${MICROSOFT_TENANT_ID:-organizations}
+      CONVERGE_ADMIN_BOOTSTRAP_EMAILS: ${ADMIN_BOOTSTRAP_EMAILS:-}
+      CONVERGE_ADMIN_ALLOW_UNVERIFIED_BOOTSTRAP: ${ADMIN_ALLOW_UNVERIFIED_BOOTSTRAP:-false}
+      CONVERGE_AUTH_RATE_LIMIT_AUTH_REQUESTS_PER_MINUTE: ${AUTH_RATE_LIMIT:-10}
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+      ml:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  db-data:

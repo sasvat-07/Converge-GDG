@@ -1,0 +1,25 @@
+spring:
+  jpa:
+    show-sql: false
+
+logging:
+  level:
+    dev.converge: INFO
+    org.flywaydb: WARN
+    com.github.tomakehurst: WARN
+
+converge:
+  jwt:
+    secret: test-secret-test-secret-test-secret-0123456789
+  gemini:
+    api-key: test-gemini-key
+    max-attempts: 2
+    timeout: 5s
+  ml:
+    service-token: test-service-token
+    # Tests drive the outbox worker directly instead of waiting for the schedule.
+    sync-interval: 1h
+    read-timeout: 5s
+  auth:
+    rate-limit:
+      enabled: false

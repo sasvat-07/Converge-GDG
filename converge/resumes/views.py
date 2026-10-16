@@ -4,15 +4,17 @@ from django.db import transaction
 from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
+
+from external.embed_resume import embed_semantic_text
+from external.semantic import build_semantic_text
+from ratings.models import Rating
+
 from .models import ResumeEmbedding, ResumeJSON
 from .serializers import (
 	ResumeEmbeddingSerializer,
 	ResumeJSONInputSerializer,
 	ResumeJSONSerializer,
 )
-from external.semantic import build_semantic_text
-from external.embed_resume import embed_semantic_text
-from ratings.models import Rating
 
 logger = logging.getLogger(__name__)
 

@@ -45,14 +45,22 @@ export default defineConfig(({ mode, command }) => {
     test: {
       environment: "jsdom",
       globals: true,
-      setupFiles: ["./src/test/setup.ts"],
+      setupFiles: ["./src/test/polyfills.ts", "./src/test/setup.ts"],
       css: false,
+      env: { VITE_API_BASE_URL: "http://api.test" },
       include: ["src/**/*.test.{ts,tsx}"],
       coverage: {
         provider: "v8",
         reporter: ["text-summary", "lcov"],
         include: ["src/**/*.{ts,tsx}"],
         exclude: ["src/api/schema.d.ts", "src/test/**", "src/**/*.test.{ts,tsx}", "src/main.tsx"],
+        // Core modules are unit-tested; whole pages are also covered by the Playwright suite.
+        thresholds: {
+          lines: 40,
+          "src/api/**": { lines: 70 },
+          "src/context/**": { lines: 90 },
+          "src/lib/**": { lines: 60 },
+        },
       },
     },
   };

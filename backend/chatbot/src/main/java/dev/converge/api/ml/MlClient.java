@@ -33,7 +33,9 @@ public class MlClient {
       this.client = null;
       return;
     }
-    HttpClient http = HttpClient.newBuilder().connectTimeout(config.connectTimeout()).build();
+    HttpClient http = HttpClient.newBuilder()
+            .version(HttpClient.Version.HTTP_1_1)
+            .connectTimeout(config.connectTimeout()).build();
     JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(http);
     factory.setReadTimeout(config.readTimeout());
     RestClient.Builder b =

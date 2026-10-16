@@ -1,0 +1,20 @@
+{
+  "request": { "method": "POST", "urlPathPattern": "/v1beta/models/.*:generateContent" },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "candidates": [
+        {
+          "content": {
+            "parts": [
+              {
+                "text": "{\"profile\":{\"name\":\"E2E Parsed\",\"department\":\"Computer Science\"},\"skills\":{\"programming_languages\":[\"Python\",\"JavaScript\"],\"frameworks_libraries\":[\"Django\",\"React\"],\"tools_platforms\":[\"Docker\"],\"core_cs_concepts\":[\"Databases\"],\"domain_skills\":[\"Web development\"]},\"experience_level\":{\"overall\":\"intermediate\"},\"projects\":[{\"title\":\"Course planner\",\"description\":\"A Django app for planning courses\",\"technologies\":[\"Django\",\"React\"]}],\"interests\":{\"technical\":[\"Web\"],\"problem_domains\":[\"Education\"],\"learning_goals\":[\"Kubernetes\"]}}"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

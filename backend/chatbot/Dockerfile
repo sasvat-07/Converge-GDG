@@ -1,12 +1,11 @@
-# syntax=docker/dockerfile:1
-
 # ---- build -------------------------------------------------------------------------------
 FROM maven:3.9-eclipse-temurin-17 AS build
 WORKDIR /workspace
 COPY pom.xml .
-RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp -q dependency:go-offline
+# Dependencies in their own layer, so source changes don't re-download them.
+RUN mvn -B -ntp -q dependency:go-offline
 COPY src ./src
-RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp -q -DskipTests package \
+RUN mvn -B -ntp -q -o -DskipTests package \
     && cp target/converge-api-*.jar /workspace/app.jar
 
 # ---- runtime -----------------------------------------------------------------------------
