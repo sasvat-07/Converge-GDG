@@ -56,6 +56,7 @@ info:
 springdoc:
   api-docs:
     path: /v3/api-docs
+    version: openapi_3_0
   swagger-ui:
     path: /swagger-ui.html
   default-produces-media-type: application/json

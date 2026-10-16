@@ -1,0 +1,66 @@
+/* ================================================================== */
+/*  7. LOADING STATES                                                 */
+/* ================================================================== */
+
+.spinner-overlay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 55vh;
+}
+
+.spinner {
+  width: 34px;
+  height: 34px;
+  border: 3px solid var(--border-default);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.65s linear infinite;
+}
+
+/* Small spinner for use inside a button label. `currentColor` makes it
+   inherit the button's text colour, so it works on any button variant. */
+.spinner-inline {
+  display: inline-block;
+  width: 17px;
+  height: 17px;
+  border-width: 2px;
+  border-color: rgba(255, 255, 255, 0.35);
+  border-top-color: currentColor;
+  flex-shrink: 0;
+}
+
+/* ---- skeleton screens ---- */
+/*
+   Shown instead of a bare spinner while a list loads. Because the
+   placeholder has the same shape as the real card, nothing shifts when
+   the data lands — the page feels faster even though it is not.
+   The .skeleton shimmer itself lives in index.css.
+*/
+.skeleton-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1.15rem;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.skeleton-card-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.skeleton-stat {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1.15rem;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}

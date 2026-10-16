@@ -1,0 +1,53 @@
+/* ================================================================== */
+/*  20. FILE UPLOAD                                                   */
+/* ================================================================== */
+
+.file-drop-zone {
+  border: 1.5px dashed var(--border-default);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  text-align: center;
+  cursor: pointer;
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  transition: border-color var(--transition-fast), background var(--transition-fast),
+    color var(--transition-fast);
+}
+
+/* Compact variant for the register form, where the drop zone is one field
+   among many rather than the focus of the page. */
+.file-drop-zone--compact {
+  padding: 1rem;
+}
+
+.file-drop-zone:hover,
+.file-drop-zone.drag-active {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  color: var(--accent-contrast);
+}
+
+.file-drop-zone svg {
+  width: 26px;
+  height: 26px;
+  color: var(--text-muted);
+  margin: 0 auto 0.4rem;
+  transition: color var(--transition-fast);
+}
+
+.file-drop-zone:hover svg,
+.file-drop-zone.drag-active svg {
+  color: var(--accent);
+}
+
+.file-drop-zone p {
+  font-size: var(--fs-sm);
+  font-weight: 550;
+}
+
+.file-drop-zone .hint {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  margin-top: 0.2rem;
+  font-weight: 400;
+}

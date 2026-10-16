@@ -2,6 +2,7 @@ package dev.converge.api.request;
 
 import dev.converge.api.profile.ProfileDtos.MemberRef;
 import dev.converge.api.project.ProjectStatus;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 
 public final class RequestDtos {
@@ -15,10 +16,10 @@ public final class RequestDtos {
       RequestType type,
       RequestStatus status,
       ProjectRef project,
-      MemberRef requester,
-      MemberRef target,
-      MemberRef ratee,
-      String message,
+      @Schema(nullable = true) MemberRef requester,
+      @Schema(nullable = true) MemberRef target,
+      @Schema(nullable = true) MemberRef ratee,
+      @Schema(nullable = true) String message,
       Instant createdAt,
       Instant updatedAt) {}
 

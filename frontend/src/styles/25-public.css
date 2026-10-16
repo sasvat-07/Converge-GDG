@@ -1,0 +1,178 @@
+/* ================================================================== */
+/*  25. PUBLIC PAGES: landing, help, guidelines, privacy              */
+/* ================================================================== */
+
+.public-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--gradient-mesh), var(--bg-primary);
+}
+
+.public-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  max-width: var(--content-max);
+  width: 100%;
+  margin: 0 auto;
+  padding: 1.25rem 2rem;
+}
+
+.public-header .topbar-brand {
+  display: inline-flex;
+}
+
+.public-nav {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  font-weight: 500;
+}
+
+.public-main {
+  flex: 1;
+  width: 100%;
+}
+
+.public-main:focus {
+  outline: none;
+}
+
+.public-footer {
+  padding: 2rem 1rem;
+}
+
+.landing {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: 3rem 2rem 4rem;
+}
+
+.landing-hero {
+  text-align: center;
+  max-width: 46rem;
+  margin: 2rem auto 4rem;
+}
+
+.landing-hero h1 {
+  font-size: clamp(2.2rem, 5vw, 3.4rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: var(--tracking-tighter);
+}
+
+.gradient-text {
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.landing-lead {
+  margin: 1.25rem auto 2rem;
+  font-size: var(--fs-lg);
+  color: var(--text-secondary);
+}
+
+.landing-cta {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.landing-features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1rem;
+  margin-bottom: 4rem;
+}
+
+.landing-feature {
+  padding: 1.5rem;
+}
+
+.landing-feature h2 {
+  margin: 0.9rem 0 0.4rem;
+  font-size: var(--fs-lg);
+}
+
+.landing-feature p {
+  color: var(--text-secondary);
+  font-size: var(--fs-base);
+}
+
+.landing-steps {
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+.landing-steps h2 {
+  font-size: var(--fs-2xl);
+  margin-bottom: 1rem;
+  text-align: center;
+}
+
+.landing-steps ol {
+  display: grid;
+  gap: 0.75rem;
+  padding-left: 1.25rem;
+  color: var(--text-secondary);
+}
+
+.prose-page {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 2rem 2rem 4rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+.prose-page h1 {
+  font-size: var(--fs-3xl);
+  color: var(--text-primary);
+  margin-bottom: 1rem;
+}
+
+.prose-page h2 {
+  font-size: var(--fs-xl);
+  color: var(--text-primary);
+  margin: 2rem 0 0.6rem;
+}
+
+.prose-page ul,
+.prose-page ol {
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.prose-page strong {
+  color: var(--text-primary);
+}
+
+.not-found-code {
+  font-size: 4rem;
+  font-weight: 800;
+  color: var(--accent);
+  letter-spacing: var(--tracking-tighter);
+}
+
+.empty-state-title {
+  font-size: var(--fs-xl);
+}
+
+@media (max-width: 768px) {
+  .public-header,
+  .landing,
+  .prose-page {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
+
+  .public-nav a:not(.btn) {
+    display: none;
+  }
+}

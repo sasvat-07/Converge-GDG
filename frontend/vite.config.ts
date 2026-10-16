@@ -1,64 +1,59 @@
-// ============================================================================
-// vite.config.ts — Vite Build Tool Configuration
-// ============================================================================
-//
-// WHAT IS VITE?
-// Vite is a modern build tool (like Webpack, but much faster). It does two things:
-//   1. DEV SERVER  — Runs your app locally with hot-reload (instant updates in browser)
-//   2. PRODUCTION BUILD — Bundles all your files into optimised static assets for deployment
-//
-// This file configures how Vite behaves in both modes.
-// It uses TypeScript, but Vite reads it directly (no separate compile step needed).
-// ============================================================================
+/// <reference types="vitest/config" />
+import { defineConfig, loadEnv } from "vite";
+import react from "@vitejs/plugin-react";
+import { readFileSync } from "node:fs";
 
-import { defineConfig } from 'vite'     // Helper function that gives you autocomplete/type-checking for the config
-import react from '@vitejs/plugin-react' // Official Vite plugin that adds React support (JSX transform, Fast Refresh)
+const pkg = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8")) as {
+  version: string;
+};
 
-// https://vite.dev/config/
-export default defineConfig({
-  // ---------------------------------------------------------------------------
-  // PLUGINS
-  // Plugins extend Vite's capabilities. The React plugin does two key things:
-  //   • Transforms JSX/TSX syntax into JavaScript the browser can understand
-  //   • Enables "Fast Refresh" — when you edit a component, only that component
-  //     re-renders (you don't lose the entire page state)
-  // ---------------------------------------------------------------------------
-  plugins: [react()],
+export default defineConfig(({ mode, command }) => {
+  const env = loadEnv(mode, process.cwd(), "");
 
-  // ---------------------------------------------------------------------------
-  // DEV SERVER CONFIGURATION
-  // These settings ONLY apply when you run `npm run dev` (local development).
-  // ---------------------------------------------------------------------------
-  server: {
-    // -------------------------------------------------------------------------
-    // PROXY CONFIGURATION
-    // -------------------------------------------------------------------------
-    // PROBLEM: Your frontend runs on http://localhost:5173 (Vite's default port)
-    //          but your backend API runs on http://127.0.0.1:8080.
-    //          Browsers block requests between different origins (CORS).
-    //
-    // SOLUTION: The proxy tells Vite's dev server:
-    //   "If a request starts with /auth or /api, don't serve it yourself —
-    //    forward it to http://127.0.0.1:8080 instead."
-    //
-    // So when your frontend code calls `fetch('/auth/login')`, Vite intercepts it
-    // and forwards it to `http://127.0.0.1:8080/auth/login`. The browser thinks
-    // it's talking to the same server, so no CORS issues!
-    //
-    // NOTE: This proxy ONLY works in dev mode. In production, you'd configure
-    //       your web server (e.g., Nginx) to handle this routing instead.
-    // -------------------------------------------------------------------------
-    proxy: {
-      // Any request to /auth/* gets forwarded to the backend
-      '/auth': {
-        target: 'http://127.0.0.1:8080',  // Backend server address
-        changeOrigin: true,                 // Modifies the request's Host header to match the target
-      },
-      // Any request to /api/* gets forwarded to the backend
-      '/api': {
-        target: 'http://127.0.0.1:8080',
-        changeOrigin: true,
+  // A production bundle that silently calls http://localhost was the #1 deployment bug.
+  // Require an explicit API location; "same-origin" means the API is served from this host.
+  if (command === "build" && mode === "production" && !env.VITE_API_BASE_URL) {
+    throw new Error(
+      "VITE_API_BASE_URL is not set. Use the API's URL, or 'same-origin' when it is proxied under this host.",
+    );
+  }
+
+  return {
+    plugins: [react()],
+    define: {
+      "import.meta.env.VITE_APP_VERSION": JSON.stringify(pkg.version),
+    },
+    server: {
+      // In development the app calls same-origin /api and /auth; Vite forwards them to the API.
+      proxy: {
+        "/auth": { target: "http://127.0.0.1:8080", changeOrigin: true },
+        "/api": { target: "http://127.0.0.1:8080", changeOrigin: true },
       },
     },
-  },
-})
+    build: {
+      sourcemap: true,
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            react: ["react", "react-dom", "react-router-dom"],
+            query: ["@tanstack/react-query"],
+            forms: ["react-hook-form", "@hookform/resolvers", "zod"],
+          },
+        },
+      },
+    },
+    test: {
+      environment: "jsdom",
+      globals: true,
+      setupFiles: ["./src/test/setup.ts"],
+      css: false,
+      include: ["src/**/*.test.{ts,tsx}"],
+      coverage: {
+        provider: "v8",
+        reporter: ["text-summary", "lcov"],
+        include: ["src/**/*.{ts,tsx}"],
+        exclude: ["src/api/schema.d.ts", "src/test/**", "src/**/*.test.{ts,tsx}", "src/main.tsx"],
+      },
+    },
+  };
+});

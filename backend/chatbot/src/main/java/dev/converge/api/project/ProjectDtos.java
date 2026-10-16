@@ -2,6 +2,7 @@ package dev.converge.api.project;
 
 import dev.converge.api.profile.Availability;
 import dev.converge.api.profile.ProfileDtos.MemberRef;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -42,19 +43,19 @@ public final class ProjectDtos {
       ProjectType type,
       Visibility visibility,
       ProjectStatus status,
-      String description,
+      @Schema(nullable = true) String description,
       List<String> requiredSkills,
       List<String> domains,
-      MemberRef owner,
+      @Schema(nullable = true) MemberRef owner,
       int memberCount,
       Instant createdAt) {}
 
   public record TeamMemberView(
       long userId,
-      String name,
-      String avatarColor,
-      String department,
-      String year,
+      @Schema(nullable = true) String name,
+      @Schema(nullable = true) String avatarColor,
+      @Schema(nullable = true) String department,
+      @Schema(nullable = true) String year,
       MemberRole role,
       Instant joinedAt) {}
 
@@ -64,28 +65,28 @@ public final class ProjectDtos {
       ProjectType type,
       Visibility visibility,
       ProjectStatus status,
-      String description,
+      @Schema(nullable = true) String description,
       List<String> requiredSkills,
       List<String> preferredTechnologies,
       List<String> domains,
-      String githubRepo,
-      MemberRef owner,
+      @Schema(nullable = true) String githubRepo,
+      @Schema(nullable = true) MemberRef owner,
       List<TeamMemberView> members,
       ViewerRole viewerRole,
       Instant createdAt,
       Instant updatedAt,
-      Instant completedAt) {}
+      @Schema(nullable = true) Instant completedAt) {}
 
   public record InviteRequest(Long userId, @Size(max = 320) String email, @Size(max = 500) String message) {}
 
   public record Suggestion(
       long userId,
       String name,
-      String avatarColor,
-      String department,
-      String institution,
-      String year,
-      Availability availability,
+      @Schema(nullable = true) String avatarColor,
+      @Schema(nullable = true) String department,
+      @Schema(nullable = true) String institution,
+      @Schema(nullable = true) String year,
+      @Schema(nullable = true) Availability availability,
       double finalScore,
       double capabilityScore,
       double trustScore,

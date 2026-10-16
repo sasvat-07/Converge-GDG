@@ -3,6 +3,7 @@ package dev.converge.api.profile;
 import dev.converge.api.user.AuthProvider;
 import dev.converge.api.user.ProfileVisibility;
 import dev.converge.api.user.Role;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
@@ -16,30 +17,30 @@ public final class ProfileDtos {
   static final String URL_PATTERN = "^$|^https?://\\S+$";
 
   /** Compact reference to a member, used in lists (owner, teammates, requesters). */
-  public record MemberRef(long userId, String name, String avatarColor) {}
+  public record MemberRef(long userId, @Schema(nullable = true) String name, @Schema(nullable = true) String avatarColor) {}
 
   public record UserView(
       long id, String email, Role role, AuthProvider authProvider, Instant createdAt) {}
 
-  public record ResumeFileView(String filename, int sizeBytes, Instant uploadedAt) {}
+  public record ResumeFileView(@Schema(nullable = true) String filename, int sizeBytes, Instant uploadedAt) {}
 
   public record ProfileView(
       long id,
-      String name,
-      String year,
-      String department,
-      String institution,
-      Availability availability,
-      String bio,
-      String githubUrl,
-      String linkedinUrl,
-      String websiteUrl,
-      String avatarColor,
+      @Schema(nullable = true) String name,
+      @Schema(nullable = true) String year,
+      @Schema(nullable = true) String department,
+      @Schema(nullable = true) String institution,
+      @Schema(nullable = true) Availability availability,
+      @Schema(nullable = true) String bio,
+      @Schema(nullable = true) String githubUrl,
+      @Schema(nullable = true) String linkedinUrl,
+      @Schema(nullable = true) String websiteUrl,
+      @Schema(nullable = true) String avatarColor,
       ParseStatus parseStatus,
-      String parseError,
-      Instant parsedAt,
-      ResumeData resume,
-      ResumeFileView resumeFile,
+      @Schema(nullable = true) String parseError,
+      @Schema(nullable = true) Instant parsedAt,
+      @Schema(nullable = true) ResumeData resume,
+      @Schema(nullable = true) ResumeFileView resumeFile,
       Instant updatedAt) {}
 
   public record NotificationSettings(
@@ -95,19 +96,19 @@ public final class ProfileDtos {
   public record MemberProfileView(
       long userId,
       String name,
-      String email,
-      String year,
-      String department,
-      String institution,
-      Availability availability,
-      String bio,
-      String githubUrl,
-      String linkedinUrl,
-      String websiteUrl,
-      String avatarColor,
+      @Schema(nullable = true) String email,
+      @Schema(nullable = true) String year,
+      @Schema(nullable = true) String department,
+      @Schema(nullable = true) String institution,
+      @Schema(nullable = true) Availability availability,
+      @Schema(nullable = true) String bio,
+      @Schema(nullable = true) String githubUrl,
+      @Schema(nullable = true) String linkedinUrl,
+      @Schema(nullable = true) String websiteUrl,
+      @Schema(nullable = true) String avatarColor,
       ResumeData.Skills skills,
-      String experienceLevel,
-      ResumeData.Interests interests,
+      @Schema(nullable = true) String experienceLevel,
+      @Schema(nullable = true) ResumeData.Interests interests,
       long completedProjects,
       boolean openToCollaborate,
       boolean canViewResume) {}

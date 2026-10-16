@@ -1,0 +1,59 @@
+/* ================================================================== */
+/*  27. APPEARANCE PREFERENCES (Settings → Appearance)                */
+/* ================================================================== */
+/* PreferencesProvider sets these data-* attributes on <html>.         */
+
+:root[data-text-size="small"] {
+  font-size: 93.75%;
+}
+
+:root[data-text-size="large"] {
+  font-size: 112.5%;
+}
+
+:root[data-density="compact"] .page-container {
+  padding-top: 1.25rem;
+  padding-bottom: 2rem;
+}
+
+:root[data-density="compact"] .card,
+:root[data-density="compact"] .project-card,
+:root[data-density="compact"] .stat-card,
+:root[data-density="compact"] .notification-card,
+:root[data-density="compact"] .settings-card {
+  padding: 0.85rem 1rem;
+}
+
+:root[data-density="compact"] .projects-grid,
+:root[data-density="compact"] .stats-grid {
+  gap: 0.6rem;
+}
+
+:root[data-density="compact"] .page-header {
+  margin-bottom: 1rem;
+}
+
+:root[data-density="compact"] .form-group {
+  margin-bottom: 0.65rem;
+}
+
+/* Honour the OS setting, or the in-app override, by turning animation off. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+:root[data-motion="reduce"] *,
+:root[data-motion="reduce"] *::before,
+:root[data-motion="reduce"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}

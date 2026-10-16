@@ -1,0 +1,2906 @@
+{
+    "openapi": "3.0.1",
+    "info": {
+        "title": "Converge API",
+        "description": "Core API of Converge, the campus collaboration platform: accounts, profiles, resumes, projects, teams and notifications. Errors use RFC 9457 problem+json with a stable `code` property.",
+        "license": {
+            "name": "MIT",
+            "url": "https://opensource.org/licenses/MIT"
+        },
+        "version": "0.2.0"
+    },
+    "servers": [
+        {
+            "url": "http://localhost:8080",
+            "description": "Local"
+        }
+    ],
+    "security": [
+        {
+            "bearerAuth": []
+        }
+    ],
+    "tags": [
+        {
+            "name": "Requests",
+            "description": "Invitations, join requests and rating prompts"
+        },
+        {
+            "name": "Admin",
+            "description": "Admin-only operations (ROLE_ADMIN)"
+        },
+        {
+            "name": "Projects",
+            "description": "Create, discover and manage projects"
+        },
+        {
+            "name": "Members",
+            "description": "Other members' profiles"
+        },
+        {
+            "name": "Me",
+            "description": "The signed-in member's account, profile, resume and settings"
+        },
+        {
+            "name": "Meta",
+            "description": "Shared taxonomies (public)"
+        }
+    ],
+    "paths": {
+        "/api/me/skills": {
+            "put": {
+                "tags": [
+                    "Me"
+                ],
+                "summary": "Replace the skill groups used for matching",
+                "operationId": "updateSkills",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateSkillsRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProfileView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/register": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Create an account with e-mail and password",
+                "operationId": "register",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RegisterRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": []
+            }
+        },
+        "/auth/microsoft": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Sign in with a Microsoft (campus) account",
+                "description": "Exchanges a Microsoft Entra ID token obtained with MSAL for a Converge token. Creates the account on first sign-in; newAccount=true tells the app to start onboarding.",
+                "operationId": "microsoft",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MicrosoftLoginRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": []
+            }
+        },
+        "/auth/login": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Sign in with e-mail and password",
+                "operationId": "login",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LoginRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": []
+            }
+        },
+        "/api/requests/{id}/decline": {
+            "post": {
+                "tags": [
+                    "Requests"
+                ],
+                "summary": "Decline an invitation or dismiss a rating prompt",
+                "operationId": "decline",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RequestView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/requests/{id}/cancel": {
+            "post": {
+                "tags": [
+                    "Requests"
+                ],
+                "summary": "Withdraw a request I sent",
+                "operationId": "cancel",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RequestView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/requests/{id}/accept": {
+            "post": {
+                "tags": [
+                    "Requests"
+                ],
+                "operationId": "accept",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RequestView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/projects": {
+            "post": {
+                "tags": [
+                    "Projects"
+                ],
+                "summary": "Create a project (the caller becomes its owner)",
+                "operationId": "create",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateProjectRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProjectDetail"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/projects/{id}/invites": {
+            "post": {
+                "tags": [
+                    "Projects"
+                ],
+                "summary": "Invite a member by user id or e-mail (owner only)",
+                "operationId": "invite",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/InviteRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RequestView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/projects/{id}/complete": {
+            "post": {
+                "tags": [
+                    "Projects"
+                ],
+                "summary": "Mark a project completed (owner only, idempotent)",
+                "description": "Creates one rating prompt per pair of team members.",
+                "operationId": "complete",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProjectDetail"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/me/resume": {
+            "get": {
+                "tags": [
+                    "Me"
+                ],
+                "summary": "Download my resume PDF",
+                "operationId": "downloadResume",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/pdf": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "byte"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Me"
+                ],
+                "summary": "Upload or replace the resume PDF",
+                "description": "Stores the file and starts AI parsing in the background (parseStatus=PENDING).",
+                "operationId": "uploadResume",
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "required": [
+                                    "file"
+                                ],
+                                "type": "object",
+                                "properties": {
+                                    "file": {
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProfileView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/me/resume/reparse": {
+            "post": {
+                "tags": [
+                    "Me"
+                ],
+                "summary": "Run AI parsing again on the stored resume",
+                "operationId": "reparse",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProfileView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/admin/ml/resync": {
+            "post": {
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "Queue every parsed resume and every project for re-sync",
+                "operationId": "resync",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ResyncResult"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/me/settings": {
+            "get": {
+                "tags": [
+                    "Me"
+                ],
+                "operationId": "settings",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SettingsView"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "patch": {
+                "tags": [
+                    "Me"
+                ],
+                "summary": "Update privacy and notification settings (null = unchanged)",
+                "operationId": "updateSettings",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateSettingsRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SettingsView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/me/profile": {
+            "patch": {
+                "tags": [
+                    "Me"
+                ],
+                "summary": "Update profile fields (null = unchanged, empty string = clear)",
+                "operationId": "updateProfile",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateProfileRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProfileView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/config": {
+            "get": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Which sign-in methods this server offers",
+                "operationId": "config",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthConfig"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": []
+            }
+        },
+        "/api/users/{userId}": {
+            "get": {
+                "tags": [
+                    "Members"
+                ],
+                "summary": "A member's profile (subject to their privacy settings)",
+                "operationId": "profile",
+                "parameters": [
+                    {
+                        "name": "userId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MemberProfileView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/users/{userId}/resume": {
+            "get": {
+                "tags": [
+                    "Members"
+                ],
+                "summary": "Download a member's resume PDF (self, admins and connected members only)",
+                "operationId": "resume",
+                "parameters": [
+                    {
+                        "name": "userId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/pdf": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "byte"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/requests/summary": {
+            "get": {
+                "tags": [
+                    "Requests"
+                ],
+                "summary": "Pending counts for the notification badge",
+                "operationId": "summary",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RequestSummary"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/requests/incoming": {
+            "get": {
+                "tags": [
+                    "Requests"
+                ],
+                "summary": "Requests addressed to me, newest first",
+                "operationId": "incoming",
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "PENDING",
+                                "ACCEPTED",
+                                "DECLINED",
+                                "CANCELLED",
+                                "DONE"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "INVITE",
+                                "JOIN_REQUEST",
+                                "RATING"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "minimum": 0,
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 0
+                        }
+                    },
+                    {
+                        "name": "size",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "maximum": 100,
+                            "minimum": 1,
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 20
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PageResponseRequestView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/projects/{id}": {
+            "get": {
+                "tags": [
+                    "Projects"
+                ],
+                "summary": "Project details with its team",
+                "operationId": "get",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProjectDetail"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/projects/{id}/suggestions": {
+            "get": {
+                "tags": [
+                    "Projects"
+                ],
+                "summary": "AI teammate suggestions (owner only)",
+                "operationId": "suggestions",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    },
+                    {
+                        "name": "top",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "maximum": 20,
+                            "minimum": 1,
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 6
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Suggestion"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/projects/mine": {
+            "get": {
+                "tags": [
+                    "Projects"
+                ],
+                "summary": "Projects I own or belong to",
+                "operationId": "mine",
+                "parameters": [
+                    {
+                        "name": "role",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "OWNER",
+                                "MEMBER"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "ACTIVE",
+                                "COMPLETED",
+                                "ARCHIVED"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "minimum": 0,
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 0
+                        }
+                    },
+                    {
+                        "name": "size",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "maximum": 50,
+                            "minimum": 1,
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 12
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PageResponseProjectSummary"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/projects/explore": {
+            "get": {
+                "tags": [
+                    "Projects"
+                ],
+                "summary": "Search public projects",
+                "operationId": "explore",
+                "parameters": [
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "maxLength": 100,
+                            "minLength": 0,
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "SOFTWARE_DEVELOPMENT",
+                                "WEB_APP",
+                                "MOBILE_APP",
+                                "DATA_SCIENCE",
+                                "RESEARCH",
+                                "DESIGN",
+                                "HACKATHON",
+                                "OPEN_SOURCE",
+                                "STARTUP",
+                                "OTHER"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "skill",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "maxLength": 60,
+                            "minLength": 0,
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "domain",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "maxLength": 60,
+                            "minLength": 0,
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "ACTIVE",
+                            "enum": [
+                                "ACTIVE",
+                                "COMPLETED",
+                                "ARCHIVED"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "NEWEST",
+                            "enum": [
+                                "NEWEST",
+                                "OLDEST",
+                                "TITLE"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "minimum": 0,
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 0
+                        }
+                    },
+                    {
+                        "name": "size",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "maximum": 50,
+                            "minimum": 1,
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 12
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PageResponseProjectSummary"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/meta/taxonomy": {
+            "get": {
+                "tags": [
+                    "Meta"
+                ],
+                "summary": "Project types, statuses and other shared enumerations",
+                "operationId": "taxonomy",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Taxonomy"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": []
+            }
+        },
+        "/api/me": {
+            "get": {
+                "tags": [
+                    "Me"
+                ],
+                "summary": "Current account, profile (with parsed resume) and settings",
+                "operationId": "me",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MeResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Me"
+                ],
+                "summary": "Permanently delete my account",
+                "description": "Requires the account e-mail as confirmation. Owned projects with other members are transferred to the longest-standing member; the rest are deleted.",
+                "operationId": "deleteAccount",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DeleteAccountRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK"
+                    }
+                }
+            }
+        },
+        "/api/me/export": {
+            "get": {
+                "tags": [
+                    "Me"
+                ],
+                "summary": "Download all my data as a ZIP (account, projects, requests, resume)",
+                "operationId": "export",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StreamingResponseBody"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/admin/resumes/export": {
+            "get": {
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "Download all resume PDFs as a ZIP (streamed)",
+                "operationId": "exportResumes",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StreamingResponseBody"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/admin/ml/status": {
+            "get": {
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "ML service reachability and sync backlog",
+                "operationId": "mlStatus",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MlStatus"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/admin/audit": {
+            "get": {
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "Recent audit log entries",
+                "operationId": "audit",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/AuditView"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "UpdateSkillsRequest": {
+                "type": "object",
+                "properties": {
+                    "programmingLanguages": {
+                        "maxItems": 40,
+                        "minItems": 0,
+                        "type": "array",
+                        "items": {
+                            "maxLength": 80,
+                            "minLength": 0,
+                            "type": "string"
+                        }
+                    },
+                    "frameworksLibraries": {
+                        "maxItems": 40,
+                        "minItems": 0,
+                        "type": "array",
+                        "items": {
+                            "maxLength": 80,
+                            "minLength": 0,
+                            "type": "string"
+                        }
+                    },
+                    "toolsPlatforms": {
+                        "maxItems": 40,
+                        "minItems": 0,
+                        "type": "array",
+                        "items": {
+                            "maxLength": 80,
+                            "minLength": 0,
+                            "type": "string"
+                        }
+                    },
+                    "coreCsConcepts": {
+                        "maxItems": 40,
+                        "minItems": 0,
+                        "type": "array",
+                        "items": {
+                            "maxLength": 80,
+                            "minLength": 0,
+                            "type": "string"
+                        }
+                    },
+                    "domainSkills": {
+                        "maxItems": 40,
+                        "minItems": 0,
+                        "type": "array",
+                        "items": {
+                            "maxLength": 80,
+                            "minLength": 0,
+                            "type": "string"
+                        }
+                    }
+                }
+            },
+            "Achievements": {
+                "required": [
+                    "awards",
+                    "certifications",
+                    "hackathons"
+                ],
+                "type": "object",
+                "properties": {
+                    "hackathons": {
+                        "type": "array",
+                        "nullable": true,
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "certifications": {
+                        "type": "array",
+                        "nullable": true,
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "awards": {
+                        "type": "array",
+                        "nullable": true,
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "nullable": true
+            },
+            "Basics": {
+                "required": [
+                    "department",
+                    "institution",
+                    "name",
+                    "year"
+                ],
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "year": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "department": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "institution": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "nullable": true
+            },
+            "ExperienceLevel": {
+                "required": [
+                    "byDomain",
+                    "overall"
+                ],
+                "type": "object",
+                "properties": {
+                    "overall": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "byDomain": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "string",
+                            "nullable": true
+                        },
+                        "nullable": true
+                    }
+                },
+                "nullable": true
+            },
+            "Interests": {
+                "required": [
+                    "learningGoals",
+                    "problemDomains",
+                    "technical"
+                ],
+                "type": "object",
+                "properties": {
+                    "technical": {
+                        "type": "array",
+                        "nullable": true,
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "problemDomains": {
+                        "type": "array",
+                        "nullable": true,
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "learningGoals": {
+                        "type": "array",
+                        "nullable": true,
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "nullable": true
+            },
+            "OpenSource": {
+                "required": [
+                    "contributions",
+                    "experience",
+                    "technologies"
+                ],
+                "type": "object",
+                "properties": {
+                    "experience": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "technologies": {
+                        "type": "array",
+                        "nullable": true,
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "contributions": {
+                        "type": "integer",
+                        "format": "int32",
+                        "nullable": true
+                    }
+                },
+                "nullable": true
+            },
+            "PastProject": {
+                "required": [
+                    "completionStatus",
+                    "description",
+                    "domain",
+                    "role",
+                    "technologies",
+                    "title"
+                ],
+                "type": "object",
+                "properties": {
+                    "title": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "description": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "technologies": {
+                        "type": "array",
+                        "nullable": true,
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "domain": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "role": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "completionStatus": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "nullable": true
+            },
+            "ProfileView": {
+                "required": [
+                    "availability",
+                    "avatarColor",
+                    "bio",
+                    "department",
+                    "githubUrl",
+                    "id",
+                    "institution",
+                    "linkedinUrl",
+                    "name",
+                    "parseError",
+                    "parseStatus",
+                    "parsedAt",
+                    "resume",
+                    "resumeFile",
+                    "updatedAt",
+                    "websiteUrl",
+                    "year"
+                ],
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "name": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "year": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "department": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "institution": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "availability": {
+                        "type": "string",
+                        "nullable": true,
+                        "enum": [
+                            "LOW",
+                            "MEDIUM",
+                            "HIGH"
+                        ]
+                    },
+                    "bio": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "githubUrl": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "linkedinUrl": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "websiteUrl": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "avatarColor": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "parseStatus": {
+                        "type": "string",
+                        "enum": [
+                            "NONE",
+                            "PENDING",
+                            "PARSED",
+                            "FAILED"
+                        ]
+                    },
+                    "parseError": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "parsedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "resume": {
+                        "$ref": "#/components/schemas/ResumeData"
+                    },
+                    "resumeFile": {
+                        "$ref": "#/components/schemas/ResumeFileView"
+                    },
+                    "updatedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "ResumeData": {
+                "required": [
+                    "achievements",
+                    "experienceLevel",
+                    "interests",
+                    "openSource",
+                    "profile",
+                    "projects",
+                    "skills"
+                ],
+                "type": "object",
+                "properties": {
+                    "profile": {
+                        "$ref": "#/components/schemas/Basics"
+                    },
+                    "skills": {
+                        "$ref": "#/components/schemas/Skills"
+                    },
+                    "experienceLevel": {
+                        "$ref": "#/components/schemas/ExperienceLevel"
+                    },
+                    "projects": {
+                        "type": "array",
+                        "nullable": true,
+                        "items": {
+                            "$ref": "#/components/schemas/PastProject"
+                        }
+                    },
+                    "interests": {
+                        "$ref": "#/components/schemas/Interests"
+                    },
+                    "openSource": {
+                        "$ref": "#/components/schemas/OpenSource"
+                    },
+                    "achievements": {
+                        "$ref": "#/components/schemas/Achievements"
+                    }
+                },
+                "nullable": true
+            },
+            "ResumeFileView": {
+                "required": [
+                    "filename",
+                    "sizeBytes",
+                    "uploadedAt"
+                ],
+                "type": "object",
+                "properties": {
+                    "filename": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "sizeBytes": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "uploadedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "nullable": true
+            },
+            "Skills": {
+                "required": [
+                    "coreCsConcepts",
+                    "domainSkills",
+                    "frameworksLibraries",
+                    "programmingLanguages",
+                    "toolsPlatforms"
+                ],
+                "type": "object",
+                "properties": {
+                    "programmingLanguages": {
+                        "type": "array",
+                        "nullable": true,
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "frameworksLibraries": {
+                        "type": "array",
+                        "nullable": true,
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "toolsPlatforms": {
+                        "type": "array",
+                        "nullable": true,
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "coreCsConcepts": {
+                        "type": "array",
+                        "nullable": true,
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "domainSkills": {
+                        "type": "array",
+                        "nullable": true,
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "nullable": true
+            },
+            "RegisterRequest": {
+                "required": [
+                    "email",
+                    "password"
+                ],
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "maxLength": 320,
+                        "minLength": 0,
+                        "type": "string",
+                        "format": "email"
+                    },
+                    "password": {
+                        "maxLength": 128,
+                        "minLength": 8,
+                        "type": "string"
+                    },
+                    "name": {
+                        "maxLength": 100,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "year": {
+                        "maxLength": 40,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "department": {
+                        "maxLength": 100,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "institution": {
+                        "maxLength": 150,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "availability": {
+                        "type": "string",
+                        "enum": [
+                            "LOW",
+                            "MEDIUM",
+                            "HIGH"
+                        ]
+                    }
+                }
+            },
+            "AuthResponse": {
+                "required": [
+                    "expiresAt",
+                    "me",
+                    "newAccount",
+                    "token"
+                ],
+                "type": "object",
+                "properties": {
+                    "token": {
+                        "type": "string"
+                    },
+                    "expiresAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "newAccount": {
+                        "type": "boolean"
+                    },
+                    "me": {
+                        "$ref": "#/components/schemas/MeResponse"
+                    }
+                }
+            },
+            "MeResponse": {
+                "required": [
+                    "profile",
+                    "settings",
+                    "user"
+                ],
+                "type": "object",
+                "properties": {
+                    "user": {
+                        "$ref": "#/components/schemas/UserView"
+                    },
+                    "profile": {
+                        "$ref": "#/components/schemas/ProfileView"
+                    },
+                    "settings": {
+                        "$ref": "#/components/schemas/SettingsView"
+                    }
+                }
+            },
+            "NotificationSettings": {
+                "required": [
+                    "invites",
+                    "joinRequests",
+                    "projectUpdates",
+                    "ratings"
+                ],
+                "type": "object",
+                "properties": {
+                    "invites": {
+                        "type": "boolean"
+                    },
+                    "joinRequests": {
+                        "type": "boolean"
+                    },
+                    "ratings": {
+                        "type": "boolean"
+                    },
+                    "projectUpdates": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "SettingsView": {
+                "required": [
+                    "analyticsConsent",
+                    "notifications",
+                    "onboardingDismissed",
+                    "openToCollaborate",
+                    "profileVisibility",
+                    "showEmailToTeammates"
+                ],
+                "type": "object",
+                "properties": {
+                    "openToCollaborate": {
+                        "type": "boolean"
+                    },
+                    "profileVisibility": {
+                        "type": "string",
+                        "enum": [
+                            "TEAMMATES",
+                            "CAMPUS"
+                        ]
+                    },
+                    "showEmailToTeammates": {
+                        "type": "boolean"
+                    },
+                    "analyticsConsent": {
+                        "type": "boolean"
+                    },
+                    "notifications": {
+                        "$ref": "#/components/schemas/NotificationSettings"
+                    },
+                    "onboardingDismissed": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "UserView": {
+                "required": [
+                    "authProvider",
+                    "createdAt",
+                    "email",
+                    "id",
+                    "role"
+                ],
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "email": {
+                        "type": "string"
+                    },
+                    "role": {
+                        "type": "string",
+                        "enum": [
+                            "USER",
+                            "ADMIN"
+                        ]
+                    },
+                    "authProvider": {
+                        "type": "string",
+                        "enum": [
+                            "PASSWORD",
+                            "MICROSOFT"
+                        ]
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "MicrosoftLoginRequest": {
+                "required": [
+                    "idToken"
+                ],
+                "type": "object",
+                "properties": {
+                    "idToken": {
+                        "maxLength": 20000,
+                        "minLength": 0,
+                        "type": "string"
+                    }
+                }
+            },
+            "LoginRequest": {
+                "required": [
+                    "email",
+                    "password"
+                ],
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "maxLength": 320,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "password": {
+                        "maxLength": 128,
+                        "minLength": 0,
+                        "type": "string"
+                    }
+                }
+            },
+            "MemberRef": {
+                "required": [
+                    "avatarColor",
+                    "name",
+                    "userId"
+                ],
+                "type": "object",
+                "properties": {
+                    "userId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "name": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "avatarColor": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "nullable": true
+            },
+            "ProjectRef": {
+                "required": [
+                    "id",
+                    "status",
+                    "title"
+                ],
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "ACTIVE",
+                            "COMPLETED",
+                            "ARCHIVED"
+                        ]
+                    }
+                }
+            },
+            "RequestView": {
+                "required": [
+                    "createdAt",
+                    "id",
+                    "message",
+                    "project",
+                    "ratee",
+                    "requester",
+                    "status",
+                    "target",
+                    "type",
+                    "updatedAt"
+                ],
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "INVITE",
+                            "JOIN_REQUEST",
+                            "RATING"
+                        ]
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "PENDING",
+                            "ACCEPTED",
+                            "DECLINED",
+                            "CANCELLED",
+                            "DONE"
+                        ]
+                    },
+                    "project": {
+                        "$ref": "#/components/schemas/ProjectRef"
+                    },
+                    "requester": {
+                        "$ref": "#/components/schemas/MemberRef"
+                    },
+                    "target": {
+                        "$ref": "#/components/schemas/MemberRef"
+                    },
+                    "ratee": {
+                        "$ref": "#/components/schemas/MemberRef"
+                    },
+                    "message": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "updatedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "CreateProjectRequest": {
+                "required": [
+                    "requiredSkills",
+                    "title",
+                    "type",
+                    "visibility"
+                ],
+                "type": "object",
+                "properties": {
+                    "title": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "SOFTWARE_DEVELOPMENT",
+                            "WEB_APP",
+                            "MOBILE_APP",
+                            "DATA_SCIENCE",
+                            "RESEARCH",
+                            "DESIGN",
+                            "HACKATHON",
+                            "OPEN_SOURCE",
+                            "STARTUP",
+                            "OTHER"
+                        ]
+                    },
+                    "visibility": {
+                        "type": "string",
+                        "enum": [
+                            "PUBLIC",
+                            "PRIVATE"
+                        ]
+                    },
+                    "description": {
+                        "maxLength": 5000,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "requiredSkills": {
+                        "maxItems": 30,
+                        "minItems": 0,
+                        "type": "array",
+                        "items": {
+                            "maxLength": 60,
+                            "minLength": 0,
+                            "type": "string"
+                        }
+                    },
+                    "preferredTechnologies": {
+                        "maxItems": 30,
+                        "minItems": 0,
+                        "type": "array",
+                        "items": {
+                            "maxLength": 60,
+                            "minLength": 0,
+                            "type": "string"
+                        }
+                    },
+                    "domains": {
+                        "maxItems": 10,
+                        "minItems": 0,
+                        "type": "array",
+                        "items": {
+                            "maxLength": 60,
+                            "minLength": 0,
+                            "type": "string"
+                        }
+                    },
+                    "githubRepo": {
+                        "maxLength": 255,
+                        "minLength": 0,
+                        "pattern": "^$|^https?://\\S+$",
+                        "type": "string"
+                    }
+                }
+            },
+            "ProjectDetail": {
+                "required": [
+                    "completedAt",
+                    "createdAt",
+                    "description",
+                    "domains",
+                    "githubRepo",
+                    "id",
+                    "members",
+                    "owner",
+                    "preferredTechnologies",
+                    "requiredSkills",
+                    "status",
+                    "title",
+                    "type",
+                    "updatedAt",
+                    "viewerRole",
+                    "visibility"
+                ],
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "SOFTWARE_DEVELOPMENT",
+                            "WEB_APP",
+                            "MOBILE_APP",
+                            "DATA_SCIENCE",
+                            "RESEARCH",
+                            "DESIGN",
+                            "HACKATHON",
+                            "OPEN_SOURCE",
+                            "STARTUP",
+                            "OTHER"
+                        ]
+                    },
+                    "visibility": {
+                        "type": "string",
+                        "enum": [
+                            "PUBLIC",
+                            "PRIVATE"
+                        ]
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "ACTIVE",
+                            "COMPLETED",
+                            "ARCHIVED"
+                        ]
+                    },
+                    "description": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "requiredSkills": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "preferredTechnologies": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "domains": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "githubRepo": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "owner": {
+                        "$ref": "#/components/schemas/MemberRef"
+                    },
+                    "members": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TeamMemberView"
+                        }
+                    },
+                    "viewerRole": {
+                        "type": "string",
+                        "enum": [
+                            "OWNER",
+                            "MEMBER",
+                            "INVITED",
+                            "NONE"
+                        ]
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "updatedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "completedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    }
+                }
+            },
+            "TeamMemberView": {
+                "required": [
+                    "avatarColor",
+                    "department",
+                    "joinedAt",
+                    "name",
+                    "role",
+                    "userId",
+                    "year"
+                ],
+                "type": "object",
+                "properties": {
+                    "userId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "name": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "avatarColor": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "department": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "year": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "role": {
+                        "type": "string",
+                        "enum": [
+                            "OWNER",
+                            "MEMBER"
+                        ]
+                    },
+                    "joinedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "InviteRequest": {
+                "type": "object",
+                "properties": {
+                    "userId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "email": {
+                        "maxLength": 320,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "message": {
+                        "maxLength": 500,
+                        "minLength": 0,
+                        "type": "string"
+                    }
+                }
+            },
+            "ResyncResult": {
+                "required": [
+                    "projects",
+                    "resumes"
+                ],
+                "type": "object",
+                "properties": {
+                    "resumes": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "projects": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
+            },
+            "UpdateNotificationSettings": {
+                "type": "object",
+                "properties": {
+                    "invites": {
+                        "type": "boolean"
+                    },
+                    "joinRequests": {
+                        "type": "boolean"
+                    },
+                    "ratings": {
+                        "type": "boolean"
+                    },
+                    "projectUpdates": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "UpdateSettingsRequest": {
+                "type": "object",
+                "properties": {
+                    "openToCollaborate": {
+                        "type": "boolean"
+                    },
+                    "profileVisibility": {
+                        "type": "string",
+                        "enum": [
+                            "TEAMMATES",
+                            "CAMPUS"
+                        ]
+                    },
+                    "showEmailToTeammates": {
+                        "type": "boolean"
+                    },
+                    "analyticsConsent": {
+                        "type": "boolean"
+                    },
+                    "notifications": {
+                        "$ref": "#/components/schemas/UpdateNotificationSettings"
+                    },
+                    "onboardingDismissed": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "UpdateProfileRequest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "maxLength": 100,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "year": {
+                        "maxLength": 40,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "department": {
+                        "maxLength": 100,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "institution": {
+                        "maxLength": 150,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "availability": {
+                        "type": "string",
+                        "enum": [
+                            "LOW",
+                            "MEDIUM",
+                            "HIGH"
+                        ]
+                    },
+                    "bio": {
+                        "maxLength": 500,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "githubUrl": {
+                        "maxLength": 255,
+                        "minLength": 0,
+                        "pattern": "^$|^https?://\\S+$",
+                        "type": "string"
+                    },
+                    "linkedinUrl": {
+                        "maxLength": 255,
+                        "minLength": 0,
+                        "pattern": "^$|^https?://\\S+$",
+                        "type": "string"
+                    },
+                    "websiteUrl": {
+                        "maxLength": 255,
+                        "minLength": 0,
+                        "pattern": "^$|^https?://\\S+$",
+                        "type": "string"
+                    },
+                    "avatarColor": {
+                        "pattern": "^$|^[a-z]{3,20}$",
+                        "type": "string"
+                    }
+                }
+            },
+            "AuthConfig": {
+                "required": [
+                    "allowedEmailDomains",
+                    "microsoft",
+                    "passwordLoginEnabled"
+                ],
+                "type": "object",
+                "properties": {
+                    "passwordLoginEnabled": {
+                        "type": "boolean"
+                    },
+                    "allowedEmailDomains": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "microsoft": {
+                        "$ref": "#/components/schemas/MicrosoftConfig"
+                    }
+                }
+            },
+            "MicrosoftConfig": {
+                "required": [
+                    "clientId",
+                    "enabled",
+                    "tenantId"
+                ],
+                "type": "object",
+                "properties": {
+                    "enabled": {
+                        "type": "boolean"
+                    },
+                    "clientId": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "tenantId": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                }
+            },
+            "MemberProfileView": {
+                "required": [
+                    "availability",
+                    "avatarColor",
+                    "bio",
+                    "canViewResume",
+                    "completedProjects",
+                    "department",
+                    "email",
+                    "experienceLevel",
+                    "githubUrl",
+                    "institution",
+                    "interests",
+                    "linkedinUrl",
+                    "name",
+                    "openToCollaborate",
+                    "skills",
+                    "userId",
+                    "websiteUrl",
+                    "year"
+                ],
+                "type": "object",
+                "properties": {
+                    "userId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "year": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "department": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "institution": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "availability": {
+                        "type": "string",
+                        "nullable": true,
+                        "enum": [
+                            "LOW",
+                            "MEDIUM",
+                            "HIGH"
+                        ]
+                    },
+                    "bio": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "githubUrl": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "linkedinUrl": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "websiteUrl": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "avatarColor": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "skills": {
+                        "$ref": "#/components/schemas/Skills"
+                    },
+                    "experienceLevel": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "interests": {
+                        "$ref": "#/components/schemas/Interests"
+                    },
+                    "completedProjects": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "openToCollaborate": {
+                        "type": "boolean"
+                    },
+                    "canViewResume": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "RequestSummary": {
+                "required": [
+                    "invites",
+                    "joinRequests",
+                    "ratings",
+                    "total"
+                ],
+                "type": "object",
+                "properties": {
+                    "invites": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "joinRequests": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "ratings": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "total": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                }
+            },
+            "PageResponseRequestView": {
+                "required": [
+                    "content",
+                    "page",
+                    "size",
+                    "totalElements",
+                    "totalPages"
+                ],
+                "type": "object",
+                "properties": {
+                    "content": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RequestView"
+                        }
+                    },
+                    "page": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "size": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "totalElements": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "totalPages": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
+            },
+            "Suggestion": {
+                "required": [
+                    "availability",
+                    "avatarColor",
+                    "capabilityScore",
+                    "department",
+                    "finalScore",
+                    "institution",
+                    "matchedSkills",
+                    "missingSkills",
+                    "name",
+                    "newMember",
+                    "trustScore",
+                    "userId",
+                    "year"
+                ],
+                "type": "object",
+                "properties": {
+                    "userId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "avatarColor": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "department": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "institution": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "year": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "availability": {
+                        "type": "string",
+                        "nullable": true,
+                        "enum": [
+                            "LOW",
+                            "MEDIUM",
+                            "HIGH"
+                        ]
+                    },
+                    "finalScore": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "capabilityScore": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "trustScore": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "newMember": {
+                        "type": "boolean"
+                    },
+                    "matchedSkills": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "missingSkills": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                }
+            },
+            "PageResponseProjectSummary": {
+                "required": [
+                    "content",
+                    "page",
+                    "size",
+                    "totalElements",
+                    "totalPages"
+                ],
+                "type": "object",
+                "properties": {
+                    "content": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ProjectSummary"
+                        }
+                    },
+                    "page": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "size": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "totalElements": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "totalPages": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
+            },
+            "ProjectSummary": {
+                "required": [
+                    "createdAt",
+                    "description",
+                    "domains",
+                    "id",
+                    "memberCount",
+                    "owner",
+                    "requiredSkills",
+                    "status",
+                    "title",
+                    "type",
+                    "visibility"
+                ],
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "SOFTWARE_DEVELOPMENT",
+                            "WEB_APP",
+                            "MOBILE_APP",
+                            "DATA_SCIENCE",
+                            "RESEARCH",
+                            "DESIGN",
+                            "HACKATHON",
+                            "OPEN_SOURCE",
+                            "STARTUP",
+                            "OTHER"
+                        ]
+                    },
+                    "visibility": {
+                        "type": "string",
+                        "enum": [
+                            "PUBLIC",
+                            "PRIVATE"
+                        ]
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "ACTIVE",
+                            "COMPLETED",
+                            "ARCHIVED"
+                        ]
+                    },
+                    "description": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "requiredSkills": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "domains": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "owner": {
+                        "$ref": "#/components/schemas/MemberRef"
+                    },
+                    "memberCount": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "Option": {
+                "required": [
+                    "label",
+                    "value"
+                ],
+                "type": "object",
+                "properties": {
+                    "value": {
+                        "type": "string"
+                    },
+                    "label": {
+                        "type": "string"
+                    }
+                }
+            },
+            "ProjectTypeOption": {
+                "required": [
+                    "label",
+                    "mlCategory",
+                    "value"
+                ],
+                "type": "object",
+                "properties": {
+                    "value": {
+                        "type": "string"
+                    },
+                    "label": {
+                        "type": "string"
+                    },
+                    "mlCategory": {
+                        "type": "string"
+                    }
+                }
+            },
+            "Taxonomy": {
+                "required": [
+                    "availability",
+                    "profileVisibility",
+                    "projectStatuses",
+                    "projectTypes",
+                    "requestTypes",
+                    "visibilities"
+                ],
+                "type": "object",
+                "properties": {
+                    "projectTypes": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ProjectTypeOption"
+                        }
+                    },
+                    "visibilities": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Option"
+                        }
+                    },
+                    "projectStatuses": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Option"
+                        }
+                    },
+                    "availability": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Option"
+                        }
+                    },
+                    "profileVisibility": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Option"
+                        }
+                    },
+                    "requestTypes": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Option"
+                        }
+                    }
+                }
+            },
+            "StreamingResponseBody": {
+                "type": "object"
+            },
+            "MlStatus": {
+                "required": [
+                    "configured",
+                    "failingTasks",
+                    "lastError",
+                    "pendingTasks",
+                    "reachable"
+                ],
+                "type": "object",
+                "properties": {
+                    "configured": {
+                        "type": "boolean"
+                    },
+                    "reachable": {
+                        "type": "boolean"
+                    },
+                    "pendingTasks": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "failingTasks": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "lastError": {
+                        "type": "string"
+                    }
+                }
+            },
+            "AuditView": {
+                "required": [
+                    "action",
+                    "actorId",
+                    "createdAt",
+                    "details",
+                    "id"
+                ],
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "actorId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "action": {
+                        "type": "string"
+                    },
+                    "details": {
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "DeleteAccountRequest": {
+                "required": [
+                    "confirmEmail"
+                ],
+                "type": "object",
+                "properties": {
+                    "confirmEmail": {
+                        "minLength": 1,
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "scheme": "bearer",
+                "bearerFormat": "JWT"
+            }
+        }
+    }
+}
