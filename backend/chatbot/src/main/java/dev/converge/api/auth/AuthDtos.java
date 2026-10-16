@@ -2,6 +2,7 @@ package dev.converge.api.auth;
 
 import dev.converge.api.profile.Availability;
 import dev.converge.api.profile.ProfileDtos.MeResponse;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -29,7 +30,7 @@ public final class AuthDtos {
   /** {@code newAccount} tells the web app to start onboarding (upload a resume, etc.). */
   public record AuthResponse(String token, Instant expiresAt, boolean newAccount, MeResponse me) {}
 
-  public record MicrosoftConfig(boolean enabled, String clientId, String tenantId) {}
+  public record MicrosoftConfig(boolean enabled, @Schema(nullable = true) String clientId, @Schema(nullable = true) String tenantId) {}
 
   /** Public, unauthenticated: lets the sign-in page show the right options. */
   public record AuthConfig(

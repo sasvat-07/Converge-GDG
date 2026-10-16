@@ -2,6 +2,7 @@ package dev.converge.api.profile;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import dev.converge.api.common.Strings;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -14,28 +15,28 @@ import java.util.Map;
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record ResumeData(
-    Basics profile,
-    Skills skills,
-    ExperienceLevel experienceLevel,
-    List<PastProject> projects,
-    Interests interests,
-    OpenSource openSource,
-    Achievements achievements) {
+    @Schema(nullable = true) Basics profile,
+    @Schema(nullable = true) Skills skills,
+    @Schema(nullable = true) ExperienceLevel experienceLevel,
+    @Schema(nullable = true) List<PastProject> projects,
+    @Schema(nullable = true) Interests interests,
+    @Schema(nullable = true) OpenSource openSource,
+    @Schema(nullable = true) Achievements achievements) {
 
   private static final int MAX_ITEMS = 40;
   private static final int MAX_TAG = 80;
   private static final int MAX_TEXT = 600;
 
   @JsonIgnoreProperties(ignoreUnknown = true)
-  public record Basics(String name, String year, String department, String institution) {}
+  public record Basics(@Schema(nullable = true) String name, @Schema(nullable = true) String year, @Schema(nullable = true) String department, @Schema(nullable = true) String institution) {}
 
   @JsonIgnoreProperties(ignoreUnknown = true)
   public record Skills(
-      List<String> programmingLanguages,
-      List<String> frameworksLibraries,
-      List<String> toolsPlatforms,
-      List<String> coreCsConcepts,
-      List<String> domainSkills) {
+      @Schema(nullable = true) List<String> programmingLanguages,
+      @Schema(nullable = true) List<String> frameworksLibraries,
+      @Schema(nullable = true) List<String> toolsPlatforms,
+      @Schema(nullable = true) List<String> coreCsConcepts,
+      @Schema(nullable = true) List<String> domainSkills) {
 
     public static Skills empty() {
       return new Skills(List.of(), List.of(), List.of(), List.of(), List.of());
@@ -67,27 +68,27 @@ public record ResumeData(
   }
 
   @JsonIgnoreProperties(ignoreUnknown = true)
-  public record ExperienceLevel(String overall, Map<String, String> byDomain) {}
+  public record ExperienceLevel(@Schema(nullable = true) String overall, @Schema(nullable = true) Map<String, String> byDomain) {}
 
   @JsonIgnoreProperties(ignoreUnknown = true)
   public record PastProject(
-      String title,
-      String description,
-      List<String> technologies,
-      String domain,
-      String role,
-      String completionStatus) {}
+      @Schema(nullable = true) String title,
+      @Schema(nullable = true) String description,
+      @Schema(nullable = true) List<String> technologies,
+      @Schema(nullable = true) String domain,
+      @Schema(nullable = true) String role,
+      @Schema(nullable = true) String completionStatus) {}
 
   @JsonIgnoreProperties(ignoreUnknown = true)
   public record Interests(
-      List<String> technical, List<String> problemDomains, List<String> learningGoals) {}
+      @Schema(nullable = true) List<String> technical, @Schema(nullable = true) List<String> problemDomains, @Schema(nullable = true) List<String> learningGoals) {}
 
   @JsonIgnoreProperties(ignoreUnknown = true)
-  public record OpenSource(String experience, List<String> technologies, Integer contributions) {}
+  public record OpenSource(@Schema(nullable = true) String experience, @Schema(nullable = true) List<String> technologies, @Schema(nullable = true) Integer contributions) {}
 
   @JsonIgnoreProperties(ignoreUnknown = true)
   public record Achievements(
-      List<String> hackathons, List<String> certifications, List<String> awards) {}
+      @Schema(nullable = true) List<String> hackathons, @Schema(nullable = true) List<String> certifications, @Schema(nullable = true) List<String> awards) {}
 
   public static ResumeData empty() {
     return new ResumeData(null, Skills.empty(), null, List.of(), null, null, null);
