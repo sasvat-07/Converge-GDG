@@ -647,6 +647,25 @@
   margin-bottom: 0.85rem;
 }
 
+/* ---- links inside running text must not rely on colour alone (WCAG 1.4.1) ---- */
+p a,
+main li a:not(.btn),
+.checkbox a,
+.prose-page a,
+.form-hint a,
+.consent-banner a,
+.auth-switch a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+nav a,
+.breadcrumbs a,
+.attention-list a,
+.notification-body h3 a {
+  text-decoration: none;
+}
+
 /* ---- error states ---- */
 .empty-state--error svg {
   color: var(--warning);
