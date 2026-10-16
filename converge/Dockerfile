@@ -6,7 +6,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 COPY requirements.txt .
-RUN pip install --root-user-action=ignore -r requirements.txt
+# pip is removed afterwards: the app never needs it, and its vendored copies of urllib3/msgpack
+# lag behind and show up in image scans.
+RUN pip install --root-user-action=ignore --upgrade pip "setuptools>=78.1.1" \
+    && pip install --root-user-action=ignore -r requirements.txt \
+    && pip uninstall --root-user-action=ignore -y pip
 
 COPY . .
 # Collect admin/DRF static files at build time (served by WhiteNoise). Dummy key: build only.

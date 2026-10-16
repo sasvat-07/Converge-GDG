@@ -1,0 +1,65 @@
+name: ML service
+
+on:
+  pull_request:
+    paths: ["converge/**", "contracts/**", ".github/workflows/ml.yml"]
+  push:
+    branches: [master, develop]
+    paths: ["converge/**", "contracts/**", ".github/workflows/ml.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ml-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: converge
+
+jobs:
+  test:
+    name: Lint and test (${{ matrix.db }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        db: [sqlite, postgres]
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: converge
+          POSTGRES_PASSWORD: converge
+          POSTGRES_DB: converge_ml
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U converge" --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      TEST_DB: ${{ matrix.db }}
+      DB_NAME: converge_ml
+      DB_USER: converge
+      DB_PASSWORD: converge
+      DB_HOST: localhost
+      DB_PORT: "5432"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: converge/requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: python manage.py makemigrations --check --dry-run
+        env:
+          DJANGO_SETTINGS_MODULE: converge.settings_test
+      - run: pytest --cov=external --cov=resumes --cov=projects --cov=ratings --cov=converge --cov-report=term --cov-report=xml
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.db == 'postgres'
+        with:
+          name: ml-coverage
+          path: converge/coverage.xml
+          retention-days: 7

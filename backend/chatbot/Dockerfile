@@ -16,7 +16,11 @@ LABEL org.opencontainers.image.title="converge-api" \
       org.opencontainers.image.source="https://github.com/sasvat007/Converge-GDG" \
       org.opencontainers.image.licenses="MIT"
 
-RUN useradd --system --uid 10001 --create-home appuser
+# Pick up OS security fixes published after the base image was built.
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --system --uid 10001 --create-home appuser
 WORKDIR /app
 COPY --from=build /workspace/app.jar app.jar
 USER appuser

@@ -1,0 +1,25 @@
+name: Lighthouse
+
+# Vercel reports each preview deployment; audit it against the budgets in
+# frontend/lighthouserc.json. Informational only: it never blocks a merge.
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    if: github.event.deployment_status.state == 'success' && contains(github.event.deployment_status.environment_url, 'vercel.app')
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+      - uses: treosh/lighthouse-ci-action@v12
+        with:
+          urls: |
+            ${{ github.event.deployment_status.environment_url }}/
+            ${{ github.event.deployment_status.environment_url }}/login
+          configPath: frontend/lighthouserc.json
+          uploadArtifacts: true
+          temporaryPublicStorage: false

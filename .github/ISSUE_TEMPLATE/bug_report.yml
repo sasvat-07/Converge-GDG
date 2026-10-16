@@ -1,0 +1,31 @@
+name: Bug report
+description: Something doesn't work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include the page URL and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Go to …\n2. Click …\n3. See …"
+    validations:
+      required: true
+  - type: input
+    id: request-id
+    attributes:
+      label: Request ID (if shown)
+      description: The X-Request-ID from the failing request helps us find it in the logs.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Web app, API, Matching (ML), Sign-in, Other]
+  - type: markdown
+    attributes:
+      value: "Please don't paste resumes, passwords or other personal data. Security problems: see SECURITY.md."
