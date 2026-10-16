@@ -1,0 +1,215 @@
+/* ================================================================== */
+/*  15. PROFILE                                                       */
+/* ================================================================== */
+
+.profile-hero {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.profile-hero-banner {
+  width: 100%;
+  height: 132px;
+  background: var(--gradient-primary);
+  position: relative;
+}
+
+/* Diagonal stripe texture over the banner, so it is not a flat slab of
+   gradient. */
+.profile-hero-banner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(135deg,
+      transparent,
+      transparent 20px,
+      rgba(255, 255, 255, 0.05) 20px,
+      rgba(255, 255, 255, 0.05) 40px);
+}
+
+.profile-avatar-lg {
+  width: 96px;
+  height: 96px;
+  border-radius: var(--radius-full);
+  background: var(--gradient-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.1rem;
+  font-weight: 800;
+  color: var(--text-on-accent);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+  /* Negative margin pulls the avatar up so it straddles the banner edge. */
+  margin-top: -48px;
+  /* The ring is the card colour, which reads as the avatar punching a
+     hole through the banner. */
+  border: 4px solid var(--bg-card);
+  box-shadow: var(--shadow-md);
+}
+
+.profile-info {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 1.1rem 2rem 2rem;
+  width: 100%;
+}
+
+.profile-info h2 {
+  font-size: var(--fs-2xl);
+  font-weight: 750;
+  margin-top: 0.4rem;
+  letter-spacing: var(--tracking-tighter);
+  color: var(--text-primary);
+}
+
+.profile-info .email {
+  color: var(--text-secondary);
+  font-size: var(--fs-md);
+  margin-top: 0.2rem;
+}
+
+.profile-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1.15rem;
+}
+
+.profile-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: var(--bg-elevated);
+  padding: 0.35rem 0.8rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-subtle);
+}
+
+.profile-meta-item svg {
+  width: 14px;
+  height: 14px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.profile-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 1.15rem;
+}
+
+/* ---- profile / detail sections ---- */
+.profile-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1.4rem;
+  margin-bottom: 1rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.profile-section h3 {
+  font-size: var(--fs-lg);
+  font-weight: 650;
+  margin-bottom: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  letter-spacing: var(--tracking-tight);
+  color: var(--text-primary);
+}
+
+.profile-section h3 svg {
+  width: 17px;
+  height: 17px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+/* Two-column grid for the resume sections, collapsing on narrow screens.
+   The pages used to set this with an inline `gridTemplateColumns:
+   "1fr 1fr"`, which could not respond to the viewport and so produced
+   two cramped columns on a phone. */
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+/* A labelled group of tags inside a profile section. */
+.profile-subsection {
+  margin-bottom: 0.9rem;
+}
+
+.profile-subsection:last-child {
+  margin-bottom: 0;
+}
+
+.profile-subsection-label {
+  display: block;
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  margin-bottom: 0.4rem;
+}
+
+/* An inset "well" for nested items (past projects, expanded rows). */
+.inset-panel {
+  padding: 0.8rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.inset-panel-title {
+  font-weight: 650;
+  font-size: var(--fs-base);
+  color: var(--text-primary);
+}
+
+.inset-panel-desc {
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  margin-top: 0.2rem;
+  line-height: 1.55;
+}
+
+.bullet-list {
+  padding-left: 1.15rem;
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  line-height: 1.7;
+}
+
+.inset-panel-tags {
+  margin-top: 0.4rem;
+}
+
+/* A plain vertical stack with consistent spacing. Used wherever a page
+   previously reached for an inline
+   `style={{ display: "flex", flexDirection: "column", gap: … }}`. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}

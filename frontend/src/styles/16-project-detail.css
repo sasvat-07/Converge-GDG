@@ -1,0 +1,79 @@
+/* ================================================================== */
+/*  16. PROJECT DETAIL                                                */
+/* ================================================================== */
+
+.project-detail-header {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  padding: 1.75rem;
+  margin-bottom: 1.25rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.project-detail-header h1 {
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+  letter-spacing: var(--tracking-tighter);
+  margin-bottom: 0.3rem;
+  color: var(--text-primary);
+}
+
+.project-detail-owner {
+  color: var(--text-secondary);
+  font-size: var(--fs-base);
+}
+
+.project-detail-badges {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.project-detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* Back button above the header. */
+.detail-back-btn {
+  margin-bottom: 0.85rem;
+}
+
+/* Long-form body copy inside a detail section. The looser line-height is
+   what makes a paragraph comfortable to read, as opposed to the tighter
+   spacing that suits UI labels. */
+.detail-prose {
+  color: var(--text-secondary);
+  font-size: var(--fs-base);
+  line-height: 1.7;
+  /* Break long unbroken strings (a pasted URL) instead of letting them
+     push the layout wider. */
+  overflow-wrap: break-word;
+}
+
+/* "No teammates yet" style placeholder text inside a section. */
+.detail-empty-note {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+/* Main column + sidebar. The sidebar has a fixed-ish width so the main
+   column absorbs the extra space rather than both scaling together. */
+.project-detail-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .project-detail-body {
+    grid-template-columns: 1fr;
+  }
+}

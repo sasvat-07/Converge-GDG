@@ -1,0 +1,107 @@
+/* ================================================================== */
+/*  14. NOTIFICATIONS                                                 */
+/* ================================================================== */
+
+.notification-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.notification-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1.1rem 1.15rem;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  box-shadow: var(--shadow-sm);
+  opacity: 0;
+  animation: fadeIn 0.35s var(--ease-spring) both;
+  transition: border-color var(--transition-base), box-shadow var(--transition-base);
+}
+
+.notification-card:hover {
+  border-color: var(--border-default);
+  box-shadow: var(--shadow-md);
+}
+
+@media (max-width: 620px) {
+
+  /* On a narrow screen the Accept/Reject buttons squeeze the message down
+     to a few characters, so the actions move to their own row.
+     flex-wrap + flex-basis is used rather than flex-direction: column,
+     because the icon should stay BESIDE the message (as a column would
+     leave it stranded alone on the first row). The icon and body fit on
+     row one; the actions, at 100% basis, cannot, so they wrap. */
+  .notification-card {
+    flex-wrap: wrap;
+    row-gap: 0.75rem;
+  }
+
+  .notification-body {
+    flex: 1 1 60%;
+  }
+
+  .notification-actions {
+    flex-basis: 100%;
+    justify-content: flex-end;
+  }
+}
+
+.notification-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.notification-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.notification-icon.join {
+  background: var(--info-bg);
+  color: var(--info);
+}
+
+.notification-icon.rating {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.notification-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.notification-body h4 {
+  font-size: var(--fs-base);
+  font-weight: 650;
+  color: var(--text-primary);
+  margin-bottom: 0.1rem;
+}
+
+.notification-body p {
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.notification-body .time {
+  display: block;
+  font-size: var(--fs-2xs);
+  color: var(--text-muted);
+  margin-top: 0.3rem;
+}
+
+.notification-actions {
+  display: flex;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}

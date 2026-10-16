@@ -1,0 +1,155 @@
+/* ================================================================== */
+/*  5. BUTTONS                                                        */
+/* ================================================================== */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1.15rem;
+  border-radius: var(--radius-md);
+  font-size: var(--fs-base);
+  font-weight: 600;
+  font-family: var(--font-sans);
+  letter-spacing: var(--tracking-tight);
+  cursor: pointer;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  /* user-select: none stops a double-click on a button selecting its
+     label text, which looks like a glitch. */
+  user-select: none;
+  transition: background var(--transition-fast), border-color var(--transition-fast),
+    box-shadow var(--transition-fast), transform var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  /* Suppress the hover lift on disabled buttons — a control that moves
+     but does nothing is a broken affordance. */
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.btn svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+/* ---- primary ---- */
+.btn-primary {
+  background: var(--gradient-primary);
+  color: var(--text-on-accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-primary:hover:not(:disabled) {
+  box-shadow: var(--shadow-md), var(--shadow-glow);
+  transform: translateY(-1px);
+}
+
+/* :active fires while the mouse button is held down. Returning the
+   element to its resting position makes the button feel physically
+   pressed — a small detail that does a lot for perceived quality.
+   The old stylesheet had no :active state at all. */
+.btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: var(--shadow-xs);
+}
+
+/* ---- secondary ---- */
+.btn-secondary {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border-color: var(--border-default);
+  box-shadow: var(--shadow-xs);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--bg-card-hover);
+  border-color: var(--border-hover);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
+}
+
+.btn-secondary:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+/* ---- ghost ---- */
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+/* ---- danger ---- */
+.btn-danger {
+  background: var(--danger-bg);
+  color: var(--danger-strong);
+  border-color: var(--danger-border);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--text-on-accent);
+}
+
+/* ---- success ---- */
+.btn-success {
+  background: var(--success-bg);
+  color: var(--success-strong);
+  border-color: var(--success-border);
+}
+
+.btn-success:hover:not(:disabled) {
+  background: var(--success);
+  border-color: var(--success);
+  color: var(--text-on-accent);
+}
+
+/* ---- sizes ---- */
+/* NOTE: .btn-lg used to be declared twice in this file — once here and
+   again 1700 lines further down with `display: flex`, which silently
+   overrode the first and broke inline usage. There is now exactly one
+   definition of each size. */
+.btn-sm {
+  padding: 0.4rem 0.75rem;
+  font-size: var(--fs-sm);
+  gap: 0.35rem;
+}
+
+.btn-sm svg {
+  width: 14px;
+  height: 14px;
+}
+
+.btn-lg {
+  padding: 0.8rem 1.6rem;
+  font-size: var(--fs-md);
+  border-radius: var(--radius-lg);
+}
+
+.btn-lg svg {
+  width: 18px;
+  height: 18px;
+}
+
+.btn-icon {
+  padding: 0.5rem;
+  border-radius: var(--radius-md);
+}
+
+/* Utility for a button that should fill its container. */
+.btn-block {
+  width: 100%;
+}
