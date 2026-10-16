@@ -1,42 +1,32 @@
-# Multi-stage Dockerfile for building and running the Spring Boot application
+# syntax=docker/dockerfile:1
 
-# --- Build stage: use Maven with JDK 17 to build the fat JAR ---
-FROM maven:3.9.4-eclipse-temurin-17 AS build
+# ---- build -------------------------------------------------------------------------------
+FROM maven:3.9-eclipse-temurin-17 AS build
 WORKDIR /workspace
-
-# Use the Maven wrapper if present, copy wrapper and settings first to leverage cache
-COPY .mvn/ .mvn/
-COPY mvnw mvnw
-RUN chmod +x mvnw || true
-
-# Copy pom and download dependencies (improves build cache)
 COPY pom.xml .
-RUN ./mvnw -B -ntp -DskipTests dependency:go-offline || mvn -B -ntp -DskipTests dependency:go-offline
-
-# Copy source and build the application (skip tests by default for faster image builds)
+RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp -q dependency:go-offline
 COPY src ./src
-RUN ./mvnw -B -DskipTests package --no-transfer-progress
+RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp -q -DskipTests package \
+    && cp target/converge-api-*.jar /workspace/app.jar
 
-# --- Runtime stage: smaller image with only the JRE ---
+# ---- runtime -----------------------------------------------------------------------------
 FROM eclipse-temurin:17-jre-jammy
 
-LABEL org.opencontainers.image.source="https://example.com/your-repo"
-LABEL maintainer="maintainer@example.com"
+LABEL org.opencontainers.image.title="converge-api" \
+      org.opencontainers.image.description="Converge core API (Spring Boot)" \
+      org.opencontainers.image.source="https://github.com/sasvat007/Converge-GDG" \
+      org.opencontainers.image.licenses="MIT"
 
+RUN useradd --system --uid 10001 --create-home appuser
 WORKDIR /app
-
-# Copy the jar produced in the build stage. The wildcard will pick the built jar.
-COPY --from=build /workspace/target/*.jar app.jar
-
-# Use a non-root user for runtime
-RUN useradd -m appuser || true
+COPY --from=build /workspace/app.jar app.jar
 USER appuser
 
-# Expose the default Spring Boot port
+ENV SPRING_PROFILES_ACTIVE=prod \
+    JAVA_OPTS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError"
 EXPOSE 8080
 
-# Provide a place to pass tunable JVM options at container runtime
-ENV JAVA_OPTS="-Xms256m -Xmx512m"
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+  CMD curl -fsS http://localhost:8080/actuator/health/liveness || exit 1
 
-# Start the application
 ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar /app/app.jar"]

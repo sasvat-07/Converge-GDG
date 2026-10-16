@@ -1,0 +1,65 @@
+# Shared configuration. Secrets and environment-specific values come from environment variables
+# (relaxed binding: converge.jwt.secret <- CONVERGE_JWT_SECRET). See docs/CONFIGURATION.md.
+spring:
+  application:
+    name: converge-api
+  profiles:
+    default: dev
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate # the schema is owned by Flyway migrations
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    # Databases created by the pre-Flyway app already match V1; adopt them instead of failing.
+    baseline-on-migrate: true
+    baseline-version: 1
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  threads:
+    virtual:
+      enabled: false
+
+server:
+  forward-headers-strategy: framework # trust X-Forwarded-* from the reverse proxy
+  shutdown: graceful
+  error:
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: converge-api
+    version: "@project.version@"
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+  default-produces-media-type: application/json
+
+converge:
+  jwt:
+    ttl: 24h
+  cors:
+    allowed-origins:
+      - http://localhost:5173
+  openapi:
+    server-url: http://localhost:8080
