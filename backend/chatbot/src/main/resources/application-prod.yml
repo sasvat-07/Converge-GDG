@@ -1,0 +1,15 @@
+# Production: everything environment-specific is supplied through environment variables.
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+logging:
+  structured:
+    format:
+      console: ecs
+
+server:
+  tomcat:
+    max-swallow-size: 6MB
