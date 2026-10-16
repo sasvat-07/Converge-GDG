@@ -32,7 +32,13 @@ export function AdminSettings() {
             <div>
               <dt>Reachable</dt>
               <dd>
-                <span className={`badge ${ml.data.reachable ? "badge-success" : "badge-danger"}`}>{ml.data.reachable ? "Online" : "Unreachable"}</span>
+                {ml.data.configured ? (
+                  <span className={`badge ${ml.data.reachable ? "badge-success" : "badge-danger"}`}>
+                    {ml.data.reachable ? "Online" : "Unreachable"}
+                  </span>
+                ) : (
+                  <span className="badge badge-neutral">Not configured</span>
+                )}
               </dd>
             </div>
             <div>
