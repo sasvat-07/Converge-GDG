@@ -1,3 +1,6 @@
+> **Outdated.** This describes an early prototype and its weights. The algorithm that actually runs
+> is documented in [docs/MATCHING.md](../../docs/MATCHING.md).
+
 # Collaborator Matching Algorithm - Complete Documentation
 
 ## Overview
