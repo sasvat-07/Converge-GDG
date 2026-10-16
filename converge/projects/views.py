@@ -1,3 +1,5 @@
+import logging
+
 from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
@@ -14,6 +16,8 @@ from external.match_users_to_projects import (
 	PROJECT_TYPE_ALPHA
 )
 from ratings.services import get_global_rating_data
+
+logger = logging.getLogger(__name__)
 
 
 @api_view(['POST'])
@@ -76,9 +80,10 @@ def generate_project_embedding(request):
 			status=status.HTTP_201_CREATED if created else status.HTTP_200_OK
 		)
 		
-	except Exception as e:
+	except Exception:
+		logger.exception("Project embedding failed for project_id=%s", project_id)
 		return Response(
-			{"error": f"Embedding generation failed: {str(e)}"},
+			{"error": "Embedding generation failed"},
 			status=status.HTTP_500_INTERNAL_SERVER_ERROR
 		)
 
@@ -156,10 +161,8 @@ def match_project(request, project_id):
 		resumes_with_embeddings = 0
 		passed_gate = 0
 		
-		print(f"\n{'='*60}")
-		print(f"[matching] Two-layer matching for project_id={project_id}")
-		print(f"[matching] Project type: {project_type}, Skills: {required_skills}")
-		print(f"{'='*60}")
+		logger.debug("Two-layer matching for project_id=%s", project_id)
+		logger.debug("Project type: %s, skills: %s", project_type, required_skills)
 		
 		# Phase 1: Semantic relevance filter
 		phase1_passes = []
@@ -167,7 +170,7 @@ def match_project(request, project_id):
 		
 		for idx, resume_emb in enumerate(ResumeEmbedding.objects.all(), 1):
 			if not resume_emb.embedding:
-				print(f"[{idx}/{total_resumes}] resume_id={resume_emb.resume_id}: ❌ No embedding")
+				logger.debug("resume_id=%s has no embedding", resume_emb.resume_id)
 				continue
 			
 			resumes_with_embeddings += 1
@@ -178,7 +181,7 @@ def match_project(request, project_id):
 				resume_emb.embedding
 			)
 			
-			print(f"[{idx}/{total_resumes}] resume_id={resume_emb.resume_id}: semantic={sem_score:.4f} ({interpretation}), passes={passes}")
+			logger.debug("resume_id=%s semantic=%.4f (%s) passes=%s", resume_emb.resume_id, sem_score, interpretation, passes)
 			semantic_candidates.append({
 				"resume_id": resume_emb.resume_id,
 				"embedding": resume_emb.embedding,
@@ -197,7 +200,7 @@ def match_project(request, project_id):
 				'semantic_score': sem_score
 			})
 		
-		print(f"[matching] Phase 1: {passed_gate}/{resumes_with_embeddings} passed semantic filter")
+		logger.debug("Phase 1: %d/%d passed the semantic gate", passed_gate, resumes_with_embeddings)
 
 		# Fallback: if no one passed the semantic gate, take the top-N by semantic score to continue scoring
 		if not phase1_passes and semantic_candidates:
@@ -211,7 +214,7 @@ def match_project(request, project_id):
 				}
 				for c in top_semantic
 			]
-			print(f"[matching] Fallback: semantic gate strict; proceeding with top {len(phase1_passes)} by semantic score")
+			logger.debug("Semantic gate too strict; continuing with top %d by semantic score", len(phase1_passes))
 		
 		#we have two phases to compute scores
 		#first one is based on the embeddings, gives semantic score
@@ -283,7 +286,7 @@ def match_project(request, project_id):
 				project_type
 			)
 			
-			print(f"    └─ resume_id={resume_id}: Final={final_score_data['final_score']:.4f} (C={capability_data['capability_score']:.4f}, T={trust_data['trust_score']:.4f})")
+			logger.debug("resume_id=%s final=%.4f", resume_id, final_score_data['final_score'])
 			
 			results.append({
 				"resume_id": resume_id,
@@ -302,13 +305,10 @@ def match_project(request, project_id):
 		# Sort by final score
 		results.sort(key=lambda r: r["final_score"], reverse=True)
 		
-		print(f"\n{'='*60}")
-		print(f"[matching] Summary:")
-		print(f"  Total resumes: {total_resumes}")
-		print(f"  With embeddings: {resumes_with_embeddings}")
-		print(f"  Passed semantic gate: {passed_gate}")
-		print(f"  Final matches: {len(results)}")
-		print(f"{'='*60}\n")
+		logger.info(
+			"Matched project_id=%s: %d resumes, %d with embeddings, %d passed gate, %d results",
+			project_id, total_resumes, resumes_with_embeddings, passed_gate, len(results),
+		)
 		
 		return Response({
 			"project_id": project_id,
@@ -337,12 +337,23 @@ def match_project(request, project_id):
 			{"error": f"Project {project_id} not found or has no embedding"},
 			status=status.HTTP_404_NOT_FOUND
 		)
-	except Exception as e:
-		import traceback
-		print(traceback.format_exc())
+	except Exception:
+		logger.exception("Matching failed for project_id=%s", project_id)
 		return Response(
-			{"error": f"Matching failed: {str(e)}"},
+			{"error": "Matching failed"},
 			status=status.HTTP_500_INTERNAL_SERVER_ERROR
 		)
 
 
+@api_view(['DELETE'])
+def delete_project(request, project_id):
+	"""
+	Forget a deleted project: its JSON and its embedding.
+
+	DELETE /api/project/{project_id}/
+	"""
+	deleted = ProjectJSON.objects.filter(project_id=project_id).delete()[0]
+	deleted += ProjectEmbedding.objects.filter(project_id=project_id).delete()[0]
+	if not deleted:
+		return Response(status=status.HTTP_404_NOT_FOUND)
+	return Response(status=status.HTTP_204_NO_CONTENT)
