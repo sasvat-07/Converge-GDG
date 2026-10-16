@@ -56,6 +56,21 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         .body(problem(HttpStatus.FORBIDDEN, "forbidden", "Access denied"));
   }
 
+  @ExceptionHandler(jakarta.validation.ConstraintViolationException.class)
+  public ResponseEntity<ProblemDetail> handleConstraintViolation(jakarta.validation.ConstraintViolationException ex) {
+    Map<String, String> errors = new LinkedHashMap<>();
+    ex.getConstraintViolations()
+        .forEach(v -> errors.putIfAbsent(lastNode(v.getPropertyPath().toString()), v.getMessage()));
+    ProblemDetail pd = problem(HttpStatus.BAD_REQUEST, "validation_failed", "Some parameters are invalid");
+    pd.setProperty("errors", errors);
+    return ResponseEntity.badRequest().body(pd);
+  }
+
+  private static String lastNode(String path) {
+    int dot = path.lastIndexOf('.');
+    return dot >= 0 ? path.substring(dot + 1) : path;
+  }
+
   @ExceptionHandler(Exception.class)
   public ResponseEntity<ProblemDetail> handleUnexpected(Exception ex) {
     log.error("Unhandled exception", ex);
