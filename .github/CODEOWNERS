@@ -1,0 +1,9 @@
+# Reviewers requested automatically for each area. Add your teammates' GitHub handles:
+#   /frontend/   @frontend-owner
+#   /converge/   @ml-owner
+*                     @sasvat007
+/backend/             @sasvat007
+/frontend/            @sasvat007
+/converge/            @sasvat007
+/contracts/           @sasvat007
+/.github/             @sasvat007
