@@ -23,6 +23,9 @@ public final class AuthDtos {
 
   public record LoginRequest(@NotBlank @Size(max = 320) String email, @NotBlank @Size(max = 128) String password) {}
 
+  /** ID token obtained by the web app from Microsoft Entra ID with MSAL. */
+  public record MicrosoftLoginRequest(@NotBlank @Size(max = 20_000) String idToken) {}
+
   /** {@code newAccount} tells the web app to start onboarding (upload a resume, etc.). */
   public record AuthResponse(String token, Instant expiresAt, boolean newAccount, MeResponse me) {}
 

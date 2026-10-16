@@ -70,6 +70,12 @@ public class RequestService {
     return new RequestSummary(invites, joins, ratings, invites + joins + ratings);
   }
 
+  /** Every request the user sent or received (for the personal data export). */
+  @Transactional(readOnly = true)
+  public List<RequestView> allInvolving(long userId) {
+    return views(requests.findAllByTargetIdOrRequesterId(userId, userId));
+  }
+
   /** Creates an invite, or returns the pending one if it already exists. */
   @Transactional
   public RequestView createInvite(Project project, User requester, User target, String message) {

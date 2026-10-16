@@ -1,6 +1,7 @@
 package dev.converge.api.profile;
 
 import dev.converge.api.common.CurrentUser;
+import dev.converge.api.profile.ProfileDtos.DeleteAccountRequest;
 import dev.converge.api.profile.ProfileDtos.MeResponse;
 import dev.converge.api.profile.ProfileDtos.ProfileView;
 import dev.converge.api.profile.ProfileDtos.SettingsView;
@@ -13,6 +14,10 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import java.time.LocalDate;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -22,6 +27,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
 @RestController
 @RequestMapping("/api/me")
@@ -29,9 +35,11 @@ import org.springframework.web.multipart.MultipartFile;
 public class MeController {
 
   private final ProfileService profiles;
+  private final AccountDataService accountData;
 
-  public MeController(ProfileService profiles) {
+  public MeController(ProfileService profiles, AccountDataService accountData) {
     this.profiles = profiles;
+    this.accountData = accountData;
   }
 
   @GetMapping
@@ -82,5 +90,33 @@ public class MeController {
   @Operation(summary = "Update privacy and notification settings (null = unchanged)")
   public SettingsView updateSettings(@Valid @RequestBody UpdateSettingsRequest body) {
     return profiles.updateSettings(CurrentUser.id(), body);
+  }
+
+  @GetMapping("/export")
+  @Operation(summary = "Download all my data as a ZIP (account, projects, requests, resume)")
+  public ResponseEntity<StreamingResponseBody> export() {
+    long userId = CurrentUser.id();
+    StreamingResponseBody body = out -> accountData.export(userId, out);
+    return ResponseEntity.ok()
+        .contentType(MediaType.parseMediaType("application/zip"))
+        .header(
+            HttpHeaders.CONTENT_DISPOSITION,
+            ContentDisposition.attachment()
+                .filename("converge-data-" + LocalDate.now() + ".zip")
+                .build()
+                .toString())
+        .header(HttpHeaders.CACHE_CONTROL, "private, no-store")
+        .body(body);
+  }
+
+  @DeleteMapping
+  @Operation(
+      summary = "Permanently delete my account",
+      description =
+          "Requires the account e-mail as confirmation. Owned projects with other members are"
+              + " transferred to the longest-standing member; the rest are deleted.")
+  public ResponseEntity<Void> deleteAccount(@Valid @RequestBody DeleteAccountRequest body) {
+    accountData.delete(CurrentUser.id(), body.confirmEmail());
+    return ResponseEntity.noContent().build();
   }
 }

@@ -14,4 +14,9 @@ public interface UserRepository extends JpaRepository<User, Long> {
   List<User> findAllByEmailIn(Collection<String> emails);
 
   List<User> findAllByRole(Role role);
+
+  /** Hard delete; profiles, settings, memberships and requests go with it (ON DELETE CASCADE). */
+  @org.springframework.data.jpa.repository.Modifying(clearAutomatically = true, flushAutomatically = true)
+  @org.springframework.data.jpa.repository.Query(value = "delete from users where id = :id", nativeQuery = true)
+  void hardDelete(@org.springframework.data.repository.query.Param("id") long id);
 }

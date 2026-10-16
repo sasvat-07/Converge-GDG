@@ -23,14 +23,14 @@ public class MemberController {
   }
 
   @GetMapping("/{userId}")
-  @Operation(summary = "A member's profile")
+  @Operation(summary = "A member's profile (subject to their privacy settings)")
   public MemberProfileView profile(@PathVariable long userId) {
-    return members.profile(CurrentUser.id(), userId);
+    return members.profile(CurrentUser.get(), userId);
   }
 
   @GetMapping(path = "/{userId}/resume", produces = MediaType.APPLICATION_PDF_VALUE)
-  @Operation(summary = "Download a member's resume PDF")
+  @Operation(summary = "Download a member's resume PDF (self, admins and connected members only)")
   public ResponseEntity<byte[]> resume(@PathVariable long userId) {
-    return ResumeDownloads.response(members.resume(CurrentUser.id(), userId));
+    return ResumeDownloads.response(members.resume(CurrentUser.get(), userId));
   }
 }

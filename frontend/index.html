@@ -45,21 +45,7 @@
       preference is never worth a blank page.
       ========================================================================
     -->
-  <script>
-    (function () {
-      try {
-        var stored = localStorage.getItem("converge-theme");
-        // Only an explicit "light"/"dark" gets stamped. "system" (and a
-        // missing value) intentionally leave the attribute off, so the
-        // @media (prefers-color-scheme) rule in index.css decides.
-        if (stored === "light" || stored === "dark") {
-          document.documentElement.setAttribute("data-theme", stored);
-        }
-      } catch (e) {
-        /* storage blocked — fall back to the CSS default */
-      }
-    })();
-  </script>
+  <script src="/theme-boot.js"></script>
 </head>
 
 <body>

@@ -89,6 +89,8 @@ public final class ProfileDtos {
       UpdateNotificationSettings notifications,
       Boolean onboardingDismissed) {}
 
+  public record DeleteAccountRequest(@jakarta.validation.constraints.NotBlank String confirmEmail) {}
+
   /** What another member sees on a profile page. Email is present only when allowed. */
   public record MemberProfileView(
       long userId,

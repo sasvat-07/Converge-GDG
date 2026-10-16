@@ -4,6 +4,7 @@ import dev.converge.api.auth.AuthDtos.AuthConfig;
 import dev.converge.api.auth.AuthDtos.AuthResponse;
 import dev.converge.api.auth.AuthDtos.LoginRequest;
 import dev.converge.api.auth.AuthDtos.MicrosoftConfig;
+import dev.converge.api.auth.AuthDtos.MicrosoftLoginRequest;
 import dev.converge.api.auth.AuthDtos.RegisterRequest;
 import dev.converge.api.config.ConvergeProperties;
 import io.swagger.v3.oas.annotations.Operation;
@@ -46,6 +47,16 @@ public class AuthController {
   @Operation(summary = "Create an account with e-mail and password")
   public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest body) {
     return ResponseEntity.status(HttpStatus.CREATED).body(auth.register(body));
+  }
+
+  @PostMapping("/microsoft")
+  @Operation(
+      summary = "Sign in with a Microsoft (campus) account",
+      description =
+          "Exchanges a Microsoft Entra ID token obtained with MSAL for a Converge token. Creates the"
+              + " account on first sign-in; newAccount=true tells the app to start onboarding.")
+  public AuthResponse microsoft(@Valid @RequestBody MicrosoftLoginRequest body) {
+    return auth.microsoft(body);
   }
 
   @PostMapping("/login")

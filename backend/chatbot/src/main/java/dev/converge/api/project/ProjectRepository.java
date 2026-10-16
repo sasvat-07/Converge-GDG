@@ -46,4 +46,9 @@ public interface ProjectRepository extends JpaRepository<Project, Long> {
 
   @Query("select p.id from Project p")
   List<Long> findAllIds();
+
+  /** Hard delete; members and requests go with it (ON DELETE CASCADE). */
+  @org.springframework.data.jpa.repository.Modifying(clearAutomatically = true, flushAutomatically = true)
+  @Query(value = "delete from projects where id = :id", nativeQuery = true)
+  void hardDelete(@Param("id") long id);
 }

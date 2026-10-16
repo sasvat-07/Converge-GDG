@@ -1,18 +1,16 @@
 """
 Converge Embedding & Matching Microservice
 
-Receives parsed JSONs from Spring Boot backend.
-Generates semantic text + embeddings.
-Performs candidate matching for projects.
+Receives parsed JSONs from the Spring Boot API, generates semantic text + embeddings and ranks
+candidates for projects. Every endpoint except /health requires the service token.
 """
 from django.conf import settings
-from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import path, include
+from django.urls import include, path
+
 from converge import views as core_views
 
 urlpatterns = [
-	path("admin/", admin.site.urls),
 	path("health/", core_views.health_check, name="health-check"),
 	path("health", core_views.health_check, name="health-check-no-slash"),
 	path("api/", core_views.api_info, name="api-info"),
@@ -21,5 +19,5 @@ urlpatterns = [
 	path("api/ratings/", include("ratings.urls")),
 ]
 
-if settings.DEBUG:
-	urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+if settings.ADMIN_ENABLED:
+	urlpatterns.append(path("admin/", admin.site.urls))

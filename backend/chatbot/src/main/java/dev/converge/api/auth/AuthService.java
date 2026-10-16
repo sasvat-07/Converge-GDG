@@ -7,7 +7,10 @@ import dev.converge.api.common.ApiException;
 import dev.converge.api.common.Strings;
 import dev.converge.api.config.ConvergeProperties;
 import dev.converge.api.profile.ProfileService;
+import dev.converge.api.auth.AuthDtos.MicrosoftLoginRequest;
+import dev.converge.api.auth.MicrosoftTokenVerifier.MicrosoftIdentity;
 import dev.converge.api.user.AccountService;
+import dev.converge.api.user.AdminBootstrap;
 import dev.converge.api.user.AccountService.ProfileSeed;
 import dev.converge.api.user.AuthProvider;
 import dev.converge.api.user.User;
@@ -27,6 +30,8 @@ public class AuthService {
   private final JwtService jwt;
   private final ProfileService profiles;
   private final ConvergeProperties.Auth config;
+  private final MicrosoftTokenVerifier microsoft;
+  private final AdminBootstrap adminBootstrap;
 
   public AuthService(
       UserRepository users,
@@ -34,13 +39,17 @@ public class AuthService {
       PasswordEncoder passwordEncoder,
       JwtService jwt,
       ProfileService profiles,
-      ConvergeProperties properties) {
+      ConvergeProperties properties,
+      MicrosoftTokenVerifier microsoft,
+      AdminBootstrap adminBootstrap) {
     this.users = users;
     this.accounts = accounts;
     this.passwordEncoder = passwordEncoder;
     this.jwt = jwt;
     this.profiles = profiles;
     this.config = properties.auth();
+    this.microsoft = microsoft;
+    this.adminBootstrap = adminBootstrap;
   }
 
   @Transactional
@@ -48,6 +57,8 @@ public class AuthService {
     if (!config.passwordLoginEnabled()) {
       throw ApiException.forbidden("Password sign-up is disabled; sign in with Microsoft instead");
     }
+    requireAllowedDomain(req.email());
+    PasswordPolicy.check(req.password(), req.email());
     User user =
         accounts.create(
             req.email(),
@@ -74,8 +85,40 @@ public class AuthService {
     return respond(user, false);
   }
 
+  /**
+   * Signs in with a Microsoft account. The e-mail is verified by Microsoft, so an existing account
+   * with the same address is linked, and a missing one is created.
+   */
+  @Transactional
+  public AuthResponse microsoft(MicrosoftLoginRequest req) {
+    MicrosoftIdentity identity = microsoft.verify(req.idToken());
+    requireAllowedDomain(identity.email());
+    User user = users.findByEmail(identity.email()).orElse(null);
+    boolean created = false;
+    if (user == null) {
+      user =
+          accounts.create(
+              identity.email(), null, AuthProvider.MICROSOFT, AccountService.ProfileSeed.named(identity.name()));
+      created = true;
+    } else if (user.getAuthProvider() != AuthProvider.MICROSOFT) {
+      user.setAuthProvider(AuthProvider.MICROSOFT); // e-mail now verified by the provider
+    }
+    if (user.isDisabled()) {
+      throw ApiException.forbidden("This account has been disabled");
+    }
+    return respond(user, created);
+  }
+
+  private void requireAllowedDomain(String email) {
+    if (!config.isDomainAllowed(Strings.normalizeEmail(email))) {
+      throw ApiException.forbidden(
+          "Sign-up is limited to " + String.join(", ", config.allowedEmailDomains()) + " e-mail addresses");
+    }
+  }
+
   AuthResponse respond(User user, boolean newAccount) {
     user.setLastLoginAt(Instant.now());
+    adminBootstrap.promoteIfEligible(user);
     JwtService.IssuedToken token = jwt.issue(user);
     return new AuthResponse(token.token(), token.expiresAt(), newAccount, profiles.me(user.getId()));
   }

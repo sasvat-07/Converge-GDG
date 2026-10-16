@@ -1,3 +1,6 @@
+import logging
+
+from django.db import transaction
 from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
@@ -9,6 +12,9 @@ from .serializers import (
 )
 from external.semantic import build_semantic_text
 from external.embed_resume import embed_semantic_text
+from ratings.models import Rating
+
+logger = logging.getLogger(__name__)
 
 
 @api_view(['POST'])
@@ -59,10 +65,29 @@ def upsert_resume_json(request):
 			},
 			status=status.HTTP_201_CREATED if created or emb_created else status.HTTP_200_OK
 		)
-	except Exception as e:
+	except Exception:
+		logger.exception("Resume upsert failed for resume_id=%s", resume_id)
 		return Response(
-			{"error": f"Resume JSON storage failed: {str(e)}"},
+			{"error": "Resume JSON storage failed"},
 			status=status.HTTP_500_INTERNAL_SERVER_ERROR
 		)
+
+
+@api_view(['DELETE'])
+def delete_resume(request, resume_id):
+	"""
+	Forget everything stored for a resume (account deletion): its JSON, its embedding and every
+	peer rating it gave or received.
+
+	DELETE /api/resume/{resume_id}/
+	"""
+	with transaction.atomic():
+		deleted = ResumeJSON.objects.filter(resume_id=resume_id).delete()[0]
+		deleted += ResumeEmbedding.objects.filter(resume_id=resume_id).delete()[0]
+		Rating.objects.filter(ratee_id=resume_id).delete()
+		Rating.objects.filter(rater_id=resume_id).delete()
+	if not deleted:
+		return Response(status=status.HTTP_404_NOT_FOUND)
+	return Response(status=status.HTTP_204_NO_CONTENT)
 
 
