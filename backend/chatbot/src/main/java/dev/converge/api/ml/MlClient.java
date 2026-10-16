@@ -1,6 +1,7 @@
 package dev.converge.api.ml;
 
 import dev.converge.api.config.ConvergeProperties;
+import dev.converge.api.config.RequestIdFilter;
 import java.net.http.HttpClient;
 import java.util.ArrayList;
 import java.util.List;
@@ -36,7 +37,14 @@ public class MlClient {
     JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(http);
     factory.setReadTimeout(config.readTimeout());
     RestClient.Builder b =
-        RestClient.builder().baseUrl(stripTrailingSlash(config.baseUrl())).requestFactory(factory);
+        RestClient.builder()
+            .baseUrl(stripTrailingSlash(config.baseUrl()))
+            .requestFactory(factory)
+            .requestInterceptor(
+                (request, body, execution) -> {
+                  request.getHeaders().set(RequestIdFilter.HEADER, RequestIdFilter.currentOrNew());
+                  return execution.execute(request, body);
+                });
     if (config.serviceToken() != null && !config.serviceToken().isBlank()) {
       b.defaultHeader(SERVICE_TOKEN_HEADER, config.serviceToken());
     }

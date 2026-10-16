@@ -19,6 +19,21 @@ from ratings.services import get_global_rating_data
 
 logger = logging.getLogger(__name__)
 
+DEFAULT_PROJECT_TYPE = "hackathon"
+
+
+def normalize_project_type(raw) -> str:
+	"""
+	Engagement category the scoring model is tuned for (hackathon, research, startup,
+	open_source). The Spring API sends these already; anything else falls back to the default
+	and is logged, so a taxonomy drift is visible instead of silently changing scores.
+	"""
+	value = str(raw or DEFAULT_PROJECT_TYPE).strip().lower().replace(" ", "_").replace("-", "_")
+	if value in PROJECT_TYPE_ALPHA:
+		return value
+	logger.warning("Unknown project_type %r; scoring as %s", raw, DEFAULT_PROJECT_TYPE)
+	return DEFAULT_PROJECT_TYPE
+
 
 @api_view(['POST'])
 def generate_project_embedding(request):
@@ -153,7 +168,7 @@ def match_project(request, project_id):
 				status=status.HTTP_400_BAD_REQUEST
 			)
 		
-		project_type = proj_json.get("project_type", "hackathon")
+		project_type = normalize_project_type(proj_json.get("project_type"))
 		required_skills = proj_json.get("required_skills", [])
 		
 		results = []

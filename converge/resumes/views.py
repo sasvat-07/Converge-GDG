@@ -25,7 +25,8 @@ def upsert_resume_json(request):
 
 	POST /api/resume/json/
 	Body: {
-		"resume_id": 123,
+		"resume_id": 123,          # profile id in the Spring API
+		"user_id": 45,             # optional: account id in the Spring API
 		"resume_json" | "parsed_json": { ... }
 	}
 	"""
@@ -36,11 +37,12 @@ def upsert_resume_json(request):
 
 	resume_id = input_serializer.validated_data['resume_id']
 	resume_json = input_serializer.validated_data['resume_json']
+	user_id = input_serializer.validated_data.get('user_id')
 
 	try:
 		resume_record, created = ResumeJSON.objects.update_or_create(
 			resume_id=resume_id,
-			defaults={"resume_json": resume_json}
+			defaults={"resume_json": resume_json, "user_id": user_id}
 		)
 
 		# Generate semantic text and embedding immediately
@@ -52,6 +54,7 @@ def upsert_resume_json(request):
 			defaults={
 				"semantic_text": semantic_text,
 				"embedding": embedding,
+				"user_id": user_id,
 			}
 		)
 
