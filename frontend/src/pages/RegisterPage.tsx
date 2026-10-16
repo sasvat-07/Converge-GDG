@@ -139,10 +139,12 @@ export default function RegisterPage() {
                 className="auth-bg-image"
             />
 
-            <div className="auth-container" style={{ maxWidth: 540 }}>
-                <div className="auth-card-inner" style={{ minHeight: 'auto' }}>
-                    <div className="auth-left" style={{ width: '100%', padding: '2.5rem' }}>
-                        <div className="auth-card animate-fade-in" style={{ maxWidth: '100%' }}>
+            {/* Same single-column auth shell as the login page, one step wider */}
+            {/* to fit the paired fields.                                       */}
+            <div className="auth-container auth-container--form">
+                <div className="auth-card-inner auth-card-inner--single">
+                    <div className="auth-left auth-left--full">
+                        <div className="auth-card auth-card--full animate-fade-in">
                             <h1>Join Converge</h1>
                             <p className="subtitle">Create your profile and start finding collaborators</p>
 
@@ -250,16 +252,30 @@ export default function RegisterPage() {
                                 {/* ---- Resume PDF Upload (required) ---- */}
                                 <div className="form-group">
                                     <label className="form-label">Resume PDF *</label>
+                                    {/* The drag-active styling lives in CSS on the
+                                        .drag-active class, so there is no inline
+                                        style duplicating it here. */}
                                     <div
-                                        className={`file-drop-zone ${dragOver ? "drag-active" : ""}`}
+                                        className={`file-drop-zone file-drop-zone--compact ${dragOver ? "drag-active" : ""}`}
                                         onClick={() => fileRef.current?.click()}
                                         onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
                                         onDragLeave={() => setDragOver(false)}
                                         onDrop={handleDrop}
-                                        style={dragOver ? { borderColor: "var(--accent)", background: "var(--accent-bg)" } : { padding: "1rem" }}
+                                        // Keyboard equivalent of clicking the zone, since a
+                                        // <div> gets no activation behaviour for free.
+                                        onKeyDown={(e) => {
+                                            if (e.key === "Enter" || e.key === " ") {
+                                                e.preventDefault();
+                                                fileRef.current?.click();
+                                            }
+                                        }}
+                                        role="button"
+                                        tabIndex={0}
+                                        aria-label={pdfFile ? `Resume attached: ${pdfFile.name}. Choose a different PDF` : "Choose or drag a resume PDF"}
                                     >
-                                        <Upload size={24} style={{ margin: "0 auto 0.5rem" }} />
-                                        <p style={{ fontSize: "0.8rem", margin: 0 }}>{pdfFile ? pdfFile.name : "Click or drag PDF"}</p>
+                                        <Upload aria-hidden="true" />
+                                        <p>{pdfFile ? pdfFile.name : "Click or drag PDF"}</p>
+                                        <span className="hint">PDF only</span>
                                         <input
                                             ref={fileRef}
                                             type="file"
@@ -272,8 +288,9 @@ export default function RegisterPage() {
 
                                 {/* ---- Submit Button ---- */}
                                 <button className="btn btn-primary" type="submit" disabled={busy}>
-                                    {busy ? "Creating account…" : "Create Account"}
-                                    <UserPlus size={18} style={{ marginLeft: "0.5rem" }} />
+                                    {busy && <span className="spinner spinner-inline" />}
+                                    <span>{busy ? "Creating account…" : "Create Account"}</span>
+                                    {!busy && <UserPlus size={18} aria-hidden="true" />}
                                 </button>
                             </form>
 

@@ -32,7 +32,7 @@ import { login as apiLogin } from "../api/client";
 
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
-import { LogIn } from "lucide-react";  // SVG icon component
+import { LogIn, Mail, Lock } from "lucide-react";  // SVG icon components
 
 export default function LoginPage() {
     // ---- STATE VARIABLES ----
@@ -110,11 +110,15 @@ export default function LoginPage() {
                 className="auth-bg-image"
             />
 
-            <div className="auth-container" style={{ maxWidth: 480 }}>
-                <div className="auth-card-inner" style={{ minHeight: 'auto' }}>
+            {/* The --narrow / --single / --full modifiers turn the two-panel  */}
+            {/* auth shell into a single centred column. These were previously */}
+            {/* inline styles, which could not be overridden per breakpoint —   */}
+            {/* the classes can, and are (see App.css section 13).             */}
+            <div className="auth-container auth-container--narrow">
+                <div className="auth-card-inner auth-card-inner--single">
                     {/* LEFT PANEL — Login form */}
-                    <div className="auth-left" style={{ width: '100%', padding: '2.5rem' }}>
-                        <div className="auth-card animate-fade-in" style={{ maxWidth: '100%' }}>
+                    <div className="auth-left auth-left--full">
+                        <div className="auth-card auth-card--full animate-fade-in">
                             <h1>Converge</h1>
                             <p className="subtitle">Where ideas meet collaborators.</p>
 
@@ -131,8 +135,11 @@ export default function LoginPage() {
                                             onChange={(e) => setEmail(e.target.value)}
                                             autoComplete="email"
                                         />
+                                        {/* An envelope, not the pencil/"edit" glyph that
+                                            was here before — the icon should describe
+                                            the field it sits in. */}
                                         <div className="input-icon">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
+                                            <Mail size={19} aria-hidden="true" />
                                         </div>
                                     </div>
                                 </div>
@@ -149,13 +156,14 @@ export default function LoginPage() {
                                             autoComplete="current-password"
                                         />
                                         <div className="input-icon">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
+                                            <Lock size={19} aria-hidden="true" />
                                         </div>
                                     </div>
                                 </div>
                                 <button className="btn btn-primary" type="submit" disabled={busy}>
+                                    {busy && <span className="spinner spinner-inline" />}
                                     <span>{busy ? "Signing in…" : "Sign in"}</span>
-                                    <LogIn size={20} />
+                                    {!busy && <LogIn size={19} aria-hidden="true" />}
                                 </button>
                             </form>
 

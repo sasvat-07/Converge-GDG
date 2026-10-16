@@ -170,27 +170,27 @@ export default function ProjectDetailPage() {
     return (
         <div className="page-container">
             {/* BACK */}
-            <button className="btn btn-ghost btn-sm" onClick={() => navigate(-1)} style={{ marginBottom: "1rem" }}>
+            <button className="btn btn-ghost btn-sm detail-back-btn" onClick={() => navigate(-1)}>
                 <ArrowLeft size={16} /> Back
             </button>
 
             {/* PROJECT HEADER */}
             <div className="project-detail-header">
-                <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "1rem", flexWrap: "wrap" }}>
+                <div className="project-detail-title-row">
                     <div>
                         <h1>{project.title}</h1>
-                        <p style={{ color: "var(--text-secondary)", fontSize: "0.875rem" }}>
+                        <p className="project-detail-owner">
                             Posted by {project.email}
                         </p>
                     </div>
-                    <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+                    <div className="project-detail-badges">
                         <span className={`badge ${project.status === "ACTIVE" ? "badge-success" : "badge-neutral"}`}>
                             {project.status}
                         </span>
                         <span className="badge badge-accent">{project.type}</span>
                         <span className="badge badge-info">
                             {project.visibility === "public" ? <Globe size={12} /> : <Lock size={12} />}
-                            <span style={{ marginLeft: 4 }}>{project.visibility}</span>
+                            <span>{project.visibility}</span>
                         </span>
                     </div>
                 </div>
@@ -216,7 +216,7 @@ export default function ProjectDetailPage() {
                     {project.description && (
                         <div className="profile-section">
                             <h3>📝 Description</h3>
-                            <p style={{ color: "var(--text-secondary)", lineHeight: 1.7 }}>{project.description}</p>
+                            <p className="detail-prose">{project.description}</p>
                         </div>
                     )}
                     <div className="profile-section">
@@ -230,7 +230,7 @@ export default function ProjectDetailPage() {
                             <h3>⚡ Preferred Technologies</h3>
                             <div className="tag-list">
                                 {tech.map((t) => (
-                                    <span key={t} className="tag" style={{ background: "var(--info-bg)", color: "var(--info)", borderColor: "rgba(59,130,246,0.15)" }}>{t}</span>
+                                    <span key={t} className="tag tag-info">{t}</span>
                                 ))}
                             </div>
                         </div>
@@ -240,7 +240,7 @@ export default function ProjectDetailPage() {
                             <h3>🌐 Domains</h3>
                             <div className="tag-list">
                                 {domains.map((d) => (
-                                    <span key={d} className="tag" style={{ background: "var(--warning-bg)", color: "var(--warning)", borderColor: "rgba(245,158,11,0.15)" }}>{d}</span>
+                                    <span key={d} className="tag tag-warning">{d}</span>
                                 ))}
                             </div>
                         </div>
@@ -269,7 +269,7 @@ export default function ProjectDetailPage() {
                                 ))}
                             </div>
                         ) : (
-                            <p style={{ color: "var(--text-muted)", fontSize: "0.85rem" }}>No teammates yet</p>
+                            <p className="detail-empty-note">No teammates yet</p>
                         )}
                     </div>
 
@@ -288,7 +288,7 @@ export default function ProjectDetailPage() {
                             >
                                 {suggestionsLoading ? (
                                     <>
-                                        <div className="spinner" style={{ width: 20, height: 20, borderWidth: 2 }} />
+                                        <span className="spinner spinner-inline" />
                                         Analyzing candidates…
                                     </>
                                 ) : (
@@ -303,11 +303,11 @@ export default function ProjectDetailPage() {
 
                     {/* Retry if empty */}
                     {isOwner && suggestionsLoaded && suggestions.length === 0 && (
-                        <div className="find-teammates-cta" style={{ padding: "1.25rem" }}>
-                            <p style={{ color: "var(--text-muted)", fontSize: "0.85rem", margin: 0 }}>
+                        <div className="find-teammates-cta find-teammates-cta--compact">
+                            <p className="detail-empty-note">
                                 No matching candidates found.
                             </p>
-                            <button className="btn btn-ghost btn-sm" style={{ marginTop: "0.5rem" }} onClick={handleFindSuggestions}>
+                            <button className="btn btn-ghost btn-sm" onClick={handleFindSuggestions}>
                                 <Sparkles size={14} /> Try again
                             </button>
                         </div>
@@ -315,9 +315,9 @@ export default function ProjectDetailPage() {
 
                     {/* MARK COMPLETE */}
                     {isOwner && project.status === "ACTIVE" && (
-                        <div className="profile-section" style={{ marginTop: "1rem" }}>
+                        <div className="profile-section">
                             <h3><CheckCircle2 size={18} /> Actions</h3>
-                            <button className="btn btn-success" style={{ width: "100%" }} onClick={handleComplete} disabled={completing}>
+                            <button className="btn btn-success btn-block" onClick={handleComplete} disabled={completing}>
                                 <CheckCircle2 size={16} />
                                 {completing ? "Completing…" : "Mark as Completed"}
                             </button>
@@ -332,24 +332,24 @@ export default function ProjectDetailPage() {
             {suggestionsLoaded && suggestions.length > 0 && (
                 <div className="suggestions-section" ref={suggestionsRef}>
                     <div className="suggestions-section-header">
-                        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-                            <div className="suggestions-header-icon" style={{ width: 44, height: 44 }}>
+                        <div className="suggestions-title-group">
+                            <div className="suggestions-header-icon">
                                 <Sparkles size={22} />
                             </div>
                             <div>
-                                <h2 style={{ margin: 0, fontSize: "1.35rem" }}>
+                                <h2>
                                     Suggested Teammates
-                                    <span style={{ fontSize: "0.85rem", fontWeight: 400, color: "var(--text-muted)", marginLeft: "0.5rem" }}>
+                                    <span className="suggestions-count">
                                         ({suggestions.length} found)
                                     </span>
                                 </h2>
-                                <p style={{ margin: 0, color: "var(--text-secondary)", fontSize: "0.8rem" }}>
+                                <p className="suggestions-subtitle">
                                     Click a candidate to view full details and invite
                                 </p>
                             </div>
                         </div>
                         {invited.size > 0 && (
-                            <span className="suggestion-invited-badge" style={{ fontSize: "0.8rem", padding: "0.3rem 0.75rem" }}>
+                            <span className="suggestion-invited-badge">
                                 <CheckCircle2 size={14} /> {invited.size} invited
                             </span>
                         )}
@@ -364,6 +364,18 @@ export default function ProjectDetailPage() {
                                     key={s.email}
                                     className={`suggestion-card-lg ${isInvitedUser ? "suggestion-card--invited" : ""}`}
                                     onClick={() => setSelectedCandidate(s)}
+                                    // Enter/Space activation, a tab stop and a role —
+                                    // the three things this card was missing by being
+                                    // a <div> with an onClick rather than a button.
+                                    onKeyDown={(e) => {
+                                        if (e.key === "Enter" || e.key === " ") {
+                                            e.preventDefault();
+                                            setSelectedCandidate(s);
+                                        }
+                                    }}
+                                    role="button"
+                                    tabIndex={0}
+                                    aria-label={`View details for ${s.name || s.email}`}
                                 >
                                     {/* Avatar + name */}
                                     <div className="suggestion-card-header">
@@ -397,7 +409,7 @@ export default function ProjectDetailPage() {
 
                                     {/* Scores */}
                                     <div className="suggestion-scores">
-                                        <ScoreBar label="Match" value={s.finalScore} color="var(--primary, #6366f1)" />
+                                        <ScoreBar label="Match" value={s.finalScore} color="var(--accent)" />
                                         <ScoreBar label="Skills" value={s.capabilityScore} color="var(--success)" />
                                         <ScoreBar label="Trust" value={s.trustScore} color="var(--info)" />
                                     </div>
@@ -436,7 +448,7 @@ export default function ProjectDetailPage() {
                         {/* Scores */}
                         <div className="candidate-modal-scores">
                             <div className="candidate-modal-score-item">
-                                <span className="candidate-modal-score-number" style={{ color: "var(--primary, #6366f1)" }}>
+                                <span className="candidate-modal-score-number" style={{ color: "var(--accent)" }}>
                                     {Math.round(selectedCandidate.finalScore * 100)}%
                                 </span>
                                 <span className="candidate-modal-score-label">Overall Match</span>
@@ -500,13 +512,12 @@ export default function ProjectDetailPage() {
                         {/* Invite button */}
                         <div className="candidate-modal-actions">
                             {invited.has(selectedCandidate.email) ? (
-                                <button className="btn btn-success btn-lg" disabled style={{ width: "100%" }}>
+                                <button className="btn btn-success btn-lg btn-block" disabled>
                                     <CheckCircle2 size={18} /> Invitation Sent
                                 </button>
                             ) : (
                                 <button
-                                    className="btn btn-primary btn-lg"
-                                    style={{ width: "100%" }}
+                                    className="btn btn-primary btn-lg btn-block"
                                     onClick={() => handleInviteSuggestion(selectedCandidate.email)}
                                     disabled={invitingEmail === selectedCandidate.email}
                                 >

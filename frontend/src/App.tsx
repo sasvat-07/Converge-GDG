@@ -37,6 +37,7 @@ import { SpeedInsights } from '@vercel/speed-insights/react';
 import { Analytics } from '@vercel/analytics/react';
 
 // Context Providers (share global state with all components):
+import { ThemeProvider } from "./context/ThemeContext";   // Light/dark theme preference
 import { AuthProvider } from "./context/AuthContext";     // Auth state (token, profile, login/logout)
 import { ToastProvider } from "./context/ToastContext";   // Toast notifications (success/error popups)
 
@@ -72,62 +73,66 @@ export default function App() {
     // =========================================================================
     // Providers must wrap the components that need them. The nesting order matters:
     //
-    //   BrowserRouter  (routing must be outermost — everything needs URL access)
-    //     └─ AuthProvider   (auth state — needed by ProtectedLayout and pages)
-    //         └─ ToastProvider  (toast notifications — can be used anywhere)
-    //             └─ Routes     (actual page content)
+    //   ThemeProvider  (outermost — it only touches <html>, and the theme
+    //    │               should apply even to the loading spinner beneath it)
+    //    └─ BrowserRouter  (routing — everything below needs URL access)
+    //        └─ AuthProvider   (auth state — needed by ProtectedLayout and pages)
+    //            └─ ToastProvider  (toast notifications — can be used anywhere)
+    //                └─ Routes     (actual page content)
     //
     // Each provider uses React Context to make its data available to ALL children.
     // =========================================================================
-    <BrowserRouter>
-      <AuthProvider>
-        <ToastProvider>
-          <Routes>
-            {/* ============================================================= */}
-            {/* PUBLIC ROUTES — Accessible without logging in                  */}
-            {/* ============================================================= */}
-            {/* These routes have NO auth guard. Anyone can visit them.        */}
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
+    <ThemeProvider>
+      <BrowserRouter>
+        <AuthProvider>
+          <ToastProvider>
+            <Routes>
+              {/* ============================================================= */}
+              {/* PUBLIC ROUTES — Accessible without logging in                  */}
+              {/* ============================================================= */}
+              {/* These routes have NO auth guard. Anyone can visit them.        */}
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
 
-            {/* ============================================================= */}
-            {/* PROTECTED ROUTES — Require authentication                     */}
-            {/* ============================================================= */}
-            {/* ProtectedLayout is a "layout route" — it wraps all child      */}
-            {/* routes with:                                                   */}
-            {/*   1. An auth check (redirects to /login if not logged in)     */}
-            {/*   2. The Sidebar navigation                                   */}
-            {/*   3. A <main> container where the child page renders          */}
-            {/*                                                               */}
-            {/* The `element` prop has NO `path` — it just wraps children.    */}
-            {/* Child routes render inside ProtectedLayout's <Outlet />.      */}
-            {/* ============================================================= */}
-            <Route element={<ProtectedLayout />}>
-              <Route path="/dashboard" element={<DashboardPage />} />
-              <Route path="/explore" element={<ExplorePage />} />
-              <Route path="/projects/new" element={<CreateProjectPage />} />
-              {/* :id is a URL PARAMETER — a dynamic segment.                 */}
-              {/* Visiting /projects/42 sets id = "42".                       */}
-              {/* The component reads it with useParams().                    */}
-              <Route path="/projects/:id" element={<ProjectDetailPage />} />
-              <Route path="/notifications" element={<NotificationsPage />} />
-              <Route path="/profile" element={<ProfilePage />} />
-            </Route>
+              {/* ============================================================= */}
+              {/* PROTECTED ROUTES — Require authentication                     */}
+              {/* ============================================================= */}
+              {/* ProtectedLayout is a "layout route" — it wraps all child      */}
+              {/* routes with:                                                   */}
+              {/*   1. An auth check (redirects to /login if not logged in)     */}
+              {/*   2. The Sidebar navigation                                   */}
+              {/*   3. A <main> container where the child page renders          */}
+              {/*                                                               */}
+              {/* The `element` prop has NO `path` — it just wraps children.    */}
+              {/* Child routes render inside ProtectedLayout's <Outlet />.      */}
+              {/* ============================================================= */}
+              <Route element={<ProtectedLayout />}>
+                <Route path="/dashboard" element={<DashboardPage />} />
+                <Route path="/explore" element={<ExplorePage />} />
+                <Route path="/projects/new" element={<CreateProjectPage />} />
+                {/* :id is a URL PARAMETER — a dynamic segment.                 */}
+                {/* Visiting /projects/42 sets id = "42".                       */}
+                {/* The component reads it with useParams().                    */}
+                <Route path="/projects/:id" element={<ProjectDetailPage />} />
+                <Route path="/notifications" element={<NotificationsPage />} />
+                <Route path="/profile" element={<ProfilePage />} />
+              </Route>
 
-            {/* ============================================================= */}
-            {/* FALLBACK / CATCH-ALL ROUTE                                    */}
-            {/* ============================================================= */}
-            {/* path="*" matches ANY URL not matched above.                   */}
-            {/* <Navigate to="/dashboard" replace /> redirects there.         */}
-            {/* `replace` means it replaces the current browser history entry */}
-            {/* so the user can't click "Back" to return to the invalid URL.  */}
-            {/* ============================================================= */}
-            <Route path="*" element={<Navigate to="/dashboard" replace />} />
-          </Routes>
-          <SpeedInsights />
-          <Analytics />
-        </ToastProvider>
-      </AuthProvider>
-    </BrowserRouter>
+              {/* ============================================================= */}
+              {/* FALLBACK / CATCH-ALL ROUTE                                    */}
+              {/* ============================================================= */}
+              {/* path="*" matches ANY URL not matched above.                   */}
+              {/* <Navigate to="/dashboard" replace /> redirects there.         */}
+              {/* `replace` means it replaces the current browser history entry */}
+              {/* so the user can't click "Back" to return to the invalid URL.  */}
+              {/* ============================================================= */}
+              <Route path="*" element={<Navigate to="/dashboard" replace />} />
+            </Routes>
+            <SpeedInsights />
+            <Analytics />
+          </ToastProvider>
+        </AuthProvider>
+      </BrowserRouter>
+    </ThemeProvider>
   );
 }

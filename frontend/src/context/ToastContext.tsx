@@ -24,6 +24,11 @@ import { createContext, useContext, useState, useCallback, type ReactNode } from
 //   stays the same across re-renders (prevents unnecessary child re-renders).
 //   Without useCallback, a new function object is created on EVERY render.
 
+import { CheckCircle2, XCircle, Info, X } from "lucide-react";
+// Real icon components rather than text glyphs ("✓" / "✕" / "ℹ"). Glyphs render at
+// wildly different sizes and baselines depending on which font ends up
+// supplying them, so they never aligned with the message text beside them.
+
 // ---------------------------------------------------------------------------
 // TYPE DEFINITIONS
 // ---------------------------------------------------------------------------
@@ -52,6 +57,14 @@ const ToastContext = createContext<ToastCtx>({
     addToast: () => {},
     removeToast: () => {},
 });
+
+// Maps a toast type to the icon that represents it. Declared at module level
+// so the lookup object is created once, not on every render.
+const TOAST_ICONS = {
+    success: CheckCircle2,
+    error: XCircle,
+    info: Info,
+} as const;
 
 // Module-level counter for generating unique toast IDs.
 // This lives OUTSIDE the component so it persists across re-renders
@@ -107,20 +120,60 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             {/* Unlike traditional HTML where you'd manually create/remove DOM   */}
             {/* elements, React automatically updates the DOM when the `toasts`  */}
             {/* array changes. Add a toast → a new div appears. Remove → it gone.*/}
-            <div className="toast-container">
+            {/* aria-live="polite" turns this container into a LIVE REGION: when
+                React inserts a toast into it, screen readers announce the new
+                text without the user having to go looking for it. "polite"
+                waits for a natural pause rather than interrupting — which is
+                right for confirmations. aria-atomic makes the whole toast be
+                read as one message instead of word-by-word as it appears. */}
+            <div
+                className="toast-container"
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"
+            >
                 {/* .map() loops over the toasts array and returns JSX for each one */}
                 {/* Every item in a list needs a unique `key` prop so React can     */}
                 {/* efficiently track which items changed/added/removed.            */}
-                {toasts.map((t) => (
-                    <div key={t.id} className={`toast ${t.type}`} onClick={() => removeToast(t.id)}>
-                        {/* Conditional rendering with && */}
-                        {/* "condition && jsx" renders the jsx ONLY if condition is true */}
-                        {t.type === "success" && "✓"}
-                        {t.type === "error" && "✕"}
-                        {t.type === "info" && "ℹ"}
-                        <span>{t.message}</span>
-                    </div>
-                ))}
+                {toasts.map((t) => {
+                    // Capitalised so JSX treats it as a component: <Icon /> works,
+                    // <TOAST_ICONS[t.type] /> is not valid JSX.
+                    const Icon = TOAST_ICONS[t.type];
+
+                    return (
+                        <div
+                            key={t.id}
+                            className={`toast ${t.type}`}
+                            onClick={() => removeToast(t.id)}
+                        >
+                            <span className="toast-icon" aria-hidden="true">
+                                <Icon />
+                            </span>
+
+                            <span className="toast-message">{t.message}</span>
+
+                            {/* The whole toast is clickable to dismiss, but that is
+                                invisible — nothing about a toast says "click me".
+                                An explicit button makes the affordance real, and
+                                gives keyboard users a way to dismiss one at all. */}
+                            <button
+                                type="button"
+                                className="toast-dismiss"
+                                onClick={(e) => {
+                                    // Without stopPropagation the click would also
+                                    // hit the parent's onClick. Harmless here (both
+                                    // dismiss the same toast) but it would mean the
+                                    // remove ran twice.
+                                    e.stopPropagation();
+                                    removeToast(t.id);
+                                }}
+                                aria-label="Dismiss notification"
+                            >
+                                <X size={14} />
+                            </button>
+                        </div>
+                    );
+                })}
             </div>
         </ToastContext.Provider>
     );

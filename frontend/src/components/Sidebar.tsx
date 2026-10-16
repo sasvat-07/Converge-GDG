@@ -7,6 +7,7 @@
 //   • Brand logo/name
 //   • Navigation links (Dashboard, Explore, New Project, Notifications, Profile)
 //   • Notification badge (shows count of pending requests)
+//   • A light / system / dark theme switcher
 //   • User info + logout button at the bottom
 //   • Mobile-responsive: collapses to a hamburger menu on small screens
 //
@@ -21,12 +22,15 @@
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 // NavLink    — Like a regular <Link> but adds an "active" CSS class when the
 //              user is on that page. Great for highlighting the current nav item.
+//              It also sets aria-current="page" automatically, which is how
+//              screen readers announce "you are here".
 // useLocation — Returns an object with the current URL info (pathname, search, hash).
 //               We use it as a dependency to re-fetch notifications on page changes.
 // useNavigate — Returns a function to change the URL programmatically (like
 //               window.location.href but without a full page reload).
 
 import { useAuth } from "../context/AuthContext";
+import { useTheme, type ThemeSetting } from "../context/ThemeContext";
 import { useEffect, useState } from "react";
 import { getIncomingRequests } from "../api/client";
 
@@ -41,7 +45,25 @@ import {
     LogOut,
     Menu,
     X,
+    Sun,
+    Moon,
+    Monitor,
+    type LucideIcon,
 } from "lucide-react";
+
+// ---- THEME SWITCHER OPTIONS ----
+// Declared outside the component so the array is created once at module load
+// rather than rebuilt on every render.
+//
+// `as const` (at the end) tells TypeScript to treat these as exact literal
+// values rather than widening them to `string`. That is what makes `opt.value`
+// assignable to the ThemeSetting union when we pass it to setTheme() below —
+// without it, TypeScript would only know the values are `string`.
+const THEME_OPTIONS: readonly { value: ThemeSetting; label: string; icon: LucideIcon }[] = [
+    { value: "light", label: "Light", icon: Sun },
+    { value: "system", label: "System", icon: Monitor },
+    { value: "dark", label: "Dark", icon: Moon },
+] as const;
 
 export default function Sidebar() {
     // ---- HOOKS ----
@@ -49,6 +71,7 @@ export default function Sidebar() {
     // RULES: Hooks must be called at the TOP of the component (never inside if/for).
 
     const { profile, logout } = useAuth();      // Get user profile and logout function
+    const { theme, setTheme } = useTheme();      // Current theme preference + setter
     const navigate = useNavigate();              // Function to change URL: navigate("/login")
     const location = useLocation();              // Current URL info: { pathname: "/dashboard", ... }
     const [open, setOpen] = useState(false);     // Mobile sidebar open/close toggle
@@ -66,6 +89,39 @@ export default function Sidebar() {
         // .catch() swallows errors silently — if the API fails, the badge just shows 0
     }, [location.pathname]);
     // ↑ [location.pathname] dependency: re-run when URL changes (e.g., /dashboard → /explore)
+
+    // ---- CLOSE THE MOBILE DRAWER WITH THE ESCAPE KEY ----
+    // Any UI that opens over the page should be dismissible from the keyboard.
+    // Without this, a keyboard-only user who opens the drawer has no way to
+    // close it — the overlay is only clickable with a pointer.
+    useEffect(() => {
+        // Nothing to listen for while the drawer is shut. Returning early
+        // also means we are not holding a global listener the whole time.
+        if (!open) return;
+
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === "Escape") setOpen(false);
+        };
+        window.addEventListener("keydown", onKeyDown);
+
+        // CLEANUP — React runs the returned function when the effect is torn
+        // down (here: when `open` flips to false, or the component unmounts).
+        return () => window.removeEventListener("keydown", onKeyDown);
+    }, [open]);
+
+    // ---- LOCK PAGE SCROLL BEHIND THE MOBILE DRAWER ----
+    // Without this, scrolling while the drawer is open scrolls the page
+    // underneath it, which feels broken on touch devices.
+    useEffect(() => {
+        if (!open) return;
+
+        const previous = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+
+        // Restore whatever the value was before, rather than hardcoding
+        // "auto" — that way we never clobber a style someone else set.
+        return () => { document.body.style.overflow = previous; };
+    }, [open]);
 
     // ---- LOGOUT HANDLER ----
     // Clears auth state (via context) and redirects to login page
@@ -120,17 +176,50 @@ export default function Sidebar() {
             {/* On mobile, the sidebar is hidden. This header shows a hamburger */}
             {/* button to open it as a slide-over panel.                       */}
             <div className="mobile-header">
-                <button onClick={() => setOpen(true)} aria-label="Open sidebar">
-                    <Menu size={22} />
+                <button
+                    className="mobile-header-btn"
+                    onClick={() => setOpen(true)}
+                    aria-label="Open navigation menu"
+                    // aria-expanded tells assistive tech whether the thing this
+                    // button controls is currently open or closed.
+                    aria-expanded={open}
+                >
+                    <Menu size={20} />
                 </button>
-                <h2>Converge</h2>
-                {/* Empty div for flex spacing (pushes the title to center) */}
-                <div style={{ width: 22 }} />
+
+                <div className="mobile-header-brand">
+                    <div className="sidebar-brand-icon" aria-hidden="true">C</div>
+                    <h2>Converge</h2>
+                </div>
+
+                {/* The unread count is worth surfacing on mobile too, since the
+                    sidebar badge is hidden behind the hamburger. */}
+                <button
+                    className="mobile-header-btn"
+                    onClick={() => navigate("/notifications")}
+                    aria-label={
+                        notifCount > 0
+                            ? `Notifications, ${notifCount} pending`
+                            : "Notifications"
+                    }
+                >
+                    <Bell size={19} />
+                    {/* A small dot rather than a number — there is no room for
+                        digits at this size, and "something is waiting" is the
+                        only signal needed here. */}
+                    {notifCount > 0 && <span className="mobile-header-dot" />}
+                </button>
             </div>
 
             {/* OVERLAY — Semi-transparent backdrop behind the mobile sidebar */}
             {/* Clicking it closes the sidebar. Only renders when open=true.  */}
-            {open && <div className="sidebar-overlay" onClick={() => setOpen(false)} />}
+            {open && (
+                <div
+                    className="sidebar-overlay"
+                    onClick={() => setOpen(false)}
+                    aria-hidden="true"
+                />
+            )}
 
             {/* ============================================================= */}
             {/* SIDEBAR — The main navigation panel                           */}
@@ -141,21 +230,29 @@ export default function Sidebar() {
             <aside className={`sidebar ${open ? "open" : ""}`}>
                 {/* ---- BRAND SECTION ---- */}
                 <div className="sidebar-brand">
-                    <div className="sidebar-brand-icon">C</div>
+                    {/* aria-hidden on the decorative "C" mark — the adjacent
+                        heading already says "Converge", so announcing the
+                        letter too would just be noise. */}
+                    <div className="sidebar-brand-icon" aria-hidden="true">C</div>
                     <h2>Converge</h2>
-                    {/* Close button — only visible on mobile (display controlled by inline style) */}
+
+                    {/* Close button — only shown while the mobile drawer is open.
+                        Visibility is handled in CSS via the parent's .open class
+                        rather than an inline style, so the styling stays in the
+                        stylesheet where it can respond to media queries. */}
                     <button
-                        className="sidebar-logout"
-                        style={{ marginLeft: "auto", display: open ? "flex" : "none" }}
+                        className="sidebar-close"
                         onClick={() => setOpen(false)}
-                        aria-label="Close sidebar"
+                        aria-label="Close navigation menu"
                     >
                         <X size={18} />
                     </button>
                 </div>
 
                 {/* ---- NAVIGATION LINKS ---- */}
-                <nav className="sidebar-nav">
+                {/* <nav> is a landmark element: assistive tech can jump straight
+                    to it. The aria-label distinguishes it from any other nav. */}
+                <nav className="sidebar-nav" aria-label="Main navigation">
                     <span className="sidebar-section-label">Navigation</span>
                     {/* .map() iterates over the links array and renders a NavLink for each */}
                     {links.map((l) => (
@@ -170,18 +267,64 @@ export default function Sidebar() {
                             }
                             onClick={() => setOpen(false)}  // Close mobile sidebar on navigation
                         >
-                            {l.icon}
-                            {l.label}
-                            {/* Notification badge — only renders if l.badge is truthy */}
-                            {l.badge && <span className="sidebar-badge">{l.badge}</span>}
+                            <span className="sidebar-link-icon" aria-hidden="true">{l.icon}</span>
+                            <span className="sidebar-link-label">{l.label}</span>
+                            {/* Notification badge — only renders if l.badge is truthy.
+                                The visible number is for sighted users; the sr-only
+                                text spells out what it means for everyone else. */}
+                            {l.badge && (
+                                <span className="sidebar-badge">
+                                    {l.badge}
+                                    <span className="sr-only"> pending</span>
+                                </span>
+                            )}
                         </NavLink>
                     ))}
                 </nav>
 
-                {/* ---- FOOTER — User info + logout ---- */}
+                {/* ---- FOOTER — Theme switcher + user info + logout ---- */}
                 <div className="sidebar-footer">
+                    {/* ========================================================= */}
+                    {/* THEME SWITCHER                                            */}
+                    {/* ========================================================= */}
+                    {/* A three-way segmented control rather than a single on/off  */}
+                    {/* toggle, because "follow my system setting" is a genuinely  */}
+                    {/* different choice from "always light" or "always dark" —    */}
+                    {/* and a binary switch cannot express it.                     */}
+                    {/*                                                            */}
+                    {/* role="radiogroup" + aria-checked is the correct pattern for */}
+                    {/* "pick exactly one of these", and it makes the control       */}
+                    {/* announce itself properly to screen readers.                */}
+                    <div
+                        className="theme-switcher"
+                        role="radiogroup"
+                        aria-label="Colour theme"
+                    >
+                        {THEME_OPTIONS.map((opt) => {
+                            // Capitalised so JSX treats it as a component, not an
+                            // HTML tag: <Icon /> works, <opt.icon /> would not.
+                            const Icon = opt.icon;
+                            const isActive = theme === opt.value;
+
+                            return (
+                                <button
+                                    key={opt.value}
+                                    type="button"
+                                    role="radio"
+                                    aria-checked={isActive}
+                                    className={`theme-switcher-btn ${isActive ? "active" : ""}`}
+                                    onClick={() => setTheme(opt.value)}
+                                    title={`${opt.label} theme`}
+                                >
+                                    <Icon size={15} aria-hidden="true" />
+                                    <span className="sr-only">{opt.label} theme</span>
+                                </button>
+                            );
+                        })}
+                    </div>
+
                     <div className="sidebar-user">
-                        <div className="sidebar-avatar">{initials}</div>
+                        <div className="sidebar-avatar" aria-hidden="true">{initials}</div>
                         <div className="sidebar-user-info">
                             {/* Optional chaining: profile?.name safely handles null profile */}
                             <div className="name">{profile?.name || "User"}</div>
@@ -190,8 +333,8 @@ export default function Sidebar() {
                         <button
                             className="sidebar-logout"
                             onClick={handleLogout}
-                            title="Logout"
-                            aria-label="Logout"
+                            title="Log out"
+                            aria-label="Log out"
                         >
                             <LogOut size={16} />
                         </button>

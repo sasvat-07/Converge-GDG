@@ -12,7 +12,8 @@
 //     as a JSON string. We parse it on the frontend to render it as structured UI.
 //   • Inline component (Section) — A small helper component defined INSIDE the
 //     main component. This is fine for simple, non-reusable helpers.
-//   • Grid layout via inline styles — CSS Grid for 2-column layout
+//   • Layout via CSS classes — .profile-grid is a responsive auto-fit grid,
+//     so the resume sections reflow to one column on narrow screens
 // ============================================================================
 
 import { useEffect, useState } from "react";
@@ -160,7 +161,7 @@ export default function ProfilePage() {
 
                     {/* Download resume link — opens in a new tab */}
                     {profile.id && (
-                        <div className="profile-actions" style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                        <div className="profile-actions">
                             <button onClick={handleDownload} disabled={downloading} className="btn btn-secondary btn-sm">
                                 <Download size={14} /> {downloading ? "Downloading…" : "Download Resume"}
                             </button>
@@ -180,8 +181,9 @@ export default function ProfilePage() {
             {/* ============================================================= */}
             {/* Only render if resume data was successfully parsed */}
             {resume && (
-                // CSS Grid: 2-column layout for the resume sections
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+                // CSS Grid via .profile-grid — auto-fit/minmax, so it collapses
+                // to a single column on narrow screens instead of staying 2-up.
+                <div className="profile-grid">
 
                     {/* ---- SKILLS SECTION ---- */}
                     {resume.skills && (
@@ -189,21 +191,21 @@ export default function ProfilePage() {
                             {/* Each skill category is rendered as a sub-section with tag chips */}
                             {/* The pattern: check if array exists and has items → render it */}
                             {resume.skills.programming_languages?.length ? (
-                                <div style={{ marginBottom: "0.75rem" }}>
-                                    <p className="form-label" style={{ marginBottom: "0.375rem" }}>Languages</p>
+                                <div className="profile-subsection">
+                                    <span className="profile-subsection-label">Languages</span>
                                     <div className="tag-list">{resume.skills.programming_languages.map((s) => <span key={s} className="tag">{s}</span>)}</div>
                                 </div>
                             ) : null}
                             {/* `? (...) : null` is a ternary that renders nothing (null) if the array is empty */}
                             {resume.skills.frameworks_libraries?.length ? (
-                                <div style={{ marginBottom: "0.75rem" }}>
-                                    <p className="form-label" style={{ marginBottom: "0.375rem" }}>Frameworks</p>
+                                <div className="profile-subsection">
+                                    <span className="profile-subsection-label">Frameworks</span>
                                     <div className="tag-list">{resume.skills.frameworks_libraries.map((s) => <span key={s} className="tag">{s}</span>)}</div>
                                 </div>
                             ) : null}
                             {resume.skills.tools_platforms?.length ? (
-                                <div>
-                                    <p className="form-label" style={{ marginBottom: "0.375rem" }}>Tools</p>
+                                <div className="profile-subsection">
+                                    <span className="profile-subsection-label">Tools</span>
                                     <div className="tag-list">{resume.skills.tools_platforms.map((s) => <span key={s} className="tag">{s}</span>)}</div>
                                 </div>
                             ) : null}
@@ -214,14 +216,14 @@ export default function ProfilePage() {
                     {resume.interests && (
                         <Section title="Interests" icon={<Lightbulb size={18} />}>
                             {resume.interests.technical?.length ? (
-                                <div style={{ marginBottom: "0.75rem" }}>
-                                    <p className="form-label" style={{ marginBottom: "0.375rem" }}>Technical</p>
+                                <div className="profile-subsection">
+                                    <span className="profile-subsection-label">Technical</span>
                                     <div className="tag-list">{resume.interests.technical.map((s) => <span key={s} className="tag">{s}</span>)}</div>
                                 </div>
                             ) : null}
                             {resume.interests.learning_goals?.length ? (
-                                <div>
-                                    <p className="form-label" style={{ marginBottom: "0.375rem" }}>Learning Goals</p>
+                                <div className="profile-subsection">
+                                    <span className="profile-subsection-label">Learning Goals</span>
                                     <div className="tag-list">{resume.interests.learning_goals.map((s) => <span key={s} className="tag">{s}</span>)}</div>
                                 </div>
                             ) : null}
@@ -231,15 +233,15 @@ export default function ProfilePage() {
                     {/* ---- PAST PROJECTS SECTION ---- */}
                     {resume.projects && resume.projects.length > 0 && (
                         <Section title="Past Projects" icon={<Briefcase size={18} />}>
-                            <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+                            <div className="stack">
                                 {/* .slice(0, 5) limits to the first 5 projects */}
                                 {resume.projects.slice(0, 5).map((p, i) => (
                                     // `key={i}` — Using index as key is OK here because the list
                                     // is static (not reordered or edited). For dynamic lists, use a unique ID.
-                                    <div key={i} style={{ padding: "0.75rem", background: "var(--bg-elevated)", borderRadius: "var(--radius-md)" }}>
-                                        <p style={{ fontWeight: 600, fontSize: "0.85rem" }}>{p.title}</p>
-                                        {p.description && <p style={{ fontSize: "0.8rem", color: "var(--text-secondary)", marginTop: "0.25rem" }}>{p.description}</p>}
-                                        {p.technologies?.length ? <div className="tag-list" style={{ marginTop: "0.375rem" }}>{p.technologies.map((t) => <span key={t} className="tag">{t}</span>)}</div> : null}
+                                    <div key={i} className="inset-panel">
+                                        <p className="inset-panel-title">{p.title}</p>
+                                        {p.description && <p className="inset-panel-desc">{p.description}</p>}
+                                        {p.technologies?.length ? <div className="tag-list inset-panel-tags">{p.technologies.map((t) => <span key={t} className="tag">{t}</span>)}</div> : null}
                                     </div>
                                 ))}
                             </div>
@@ -250,16 +252,16 @@ export default function ProfilePage() {
                     {resume.achievements && (
                         <Section title="Achievements" icon={<Trophy size={18} />}>
                             {resume.achievements.hackathons?.length ? (
-                                <div style={{ marginBottom: "0.75rem" }}>
-                                    <p className="form-label" style={{ marginBottom: "0.375rem" }}>Hackathons</p>
-                                    <ul style={{ paddingLeft: "1.25rem", color: "var(--text-secondary)", fontSize: "0.85rem" }}>
+                                <div className="profile-subsection">
+                                    <span className="profile-subsection-label">Hackathons</span>
+                                    <ul className="bullet-list">
                                         {resume.achievements.hackathons.map((h) => <li key={h}>{h}</li>)}
                                     </ul>
                                 </div>
                             ) : null}
                             {resume.achievements.certifications?.length ? (
-                                <div>
-                                    <p className="form-label" style={{ marginBottom: "0.375rem" }}>Certifications</p>
+                                <div className="profile-subsection">
+                                    <span className="profile-subsection-label">Certifications</span>
                                     <div className="tag-list">{resume.achievements.certifications.map((c) => <span key={c} className="tag">{c}</span>)}</div>
                                 </div>
                             ) : null}

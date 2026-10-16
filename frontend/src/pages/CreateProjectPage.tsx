@@ -147,8 +147,10 @@ export default function CreateProjectPage() {
                 </div>
 
                 {/* ---- Type + Visibility (side by side) ---- */}
-                {/* Inline styles for a 2-column grid layout */}
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
+                {/* .form-grid-2 is a 2-column grid that collapses to a single */}
+                {/* column on narrow screens — the previous inline grid stayed */}
+                {/* two-up on a phone and squashed both selects.               */}
+                <div className="form-grid-2">
                     <div className="form-group">
                         <label className="form-label" htmlFor="proj-type">Type *</label>
                         <select
@@ -277,7 +279,7 @@ export default function CreateProjectPage() {
                 </div>
 
                 {/* ---- Action Buttons ---- */}
-                <div style={{ display: "flex", gap: "0.75rem", marginTop: "0.5rem" }}>
+                <div className="action-row" style={{ marginBottom: 0, marginTop: "0.5rem" }}>
                     <button className="btn btn-primary btn-lg" type="submit" disabled={busy}>
                         <FolderPlus size={18} />
                         {busy ? "Creating…" : "Create Project"}

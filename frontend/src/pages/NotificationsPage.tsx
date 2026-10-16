@@ -22,6 +22,7 @@ import { getIncomingRequests, acceptRequest, rejectRequest } from "../api/client
 import { useToast } from "../context/ToastContext";
 import type { TeamRequest } from "../types";
 import { UserPlus, Star, Check, X, Inbox } from "lucide-react";
+import { NotificationListSkeleton, LoadingAnnouncement } from "../components/Skeleton";
 
 export default function NotificationsPage() {
     const { addToast } = useToast();
@@ -75,8 +76,6 @@ export default function NotificationsPage() {
         }
     };
 
-    if (loading) return <div className="spinner-overlay"><div className="spinner" /></div>;
-
     // ---- CLIENT-SIDE TAB FILTERING ----
     const filtered = requests.filter((r) => {
         if (tab === "join") return r.type === "JOIN_REQUEST";
@@ -107,10 +106,18 @@ export default function NotificationsPage() {
             </div>
 
             {/* ---- REQUEST LIST ---- */}
-            {filtered.length === 0 ? (
+            {/* While loading, show placeholder rows rather than replacing the  */}
+            {/* whole page with a spinner — the header and tabs stay put, so    */}
+            {/* nothing jumps when the real notifications arrive.               */}
+            {loading ? (
+                <>
+                    <LoadingAnnouncement label="Loading notifications…" />
+                    <NotificationListSkeleton count={4} />
+                </>
+            ) : filtered.length === 0 ? (
                 <div className="empty-state"><Inbox /><h3>No notifications</h3><p>Invitations and rating requests will appear here</p></div>
             ) : (
-                <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+                <div className="notification-list">
                     {filtered.map((r, i) => (
                         <div key={r.requestId} className="notification-card" style={{ animationDelay: `${i * 0.06}s` }}>
                             {/* ---- ICON (different for join vs rating requests) ---- */}

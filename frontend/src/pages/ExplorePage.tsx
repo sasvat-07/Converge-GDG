@@ -14,10 +14,12 @@
 // ============================================================================
 
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { exploreProjects } from "../api/client";
 import type { Project } from "../types";
-import { Search, Clock, Compass } from "lucide-react";
+import { Search, Compass, X } from "lucide-react";
+
+import ProjectCard from "../components/ProjectCard";
+import { ProjectGridSkeleton, LoadingAnnouncement } from "../components/Skeleton";
 
 // ---- CONSTANTS ----
 // Project type filter options. Defined outside the component so they're created
@@ -30,7 +32,6 @@ export default function ExplorePage() {
     const [loading, setLoading] = useState(true);               // Loading indicator
     const [search, setSearch] = useState("");                   // Search query text
     const [typeFilter, setTypeFilter] = useState("All");        // Active type filter
-    const navigate = useNavigate();
 
     // ---- FETCH ALL PUBLIC PROJECTS ON MOUNT ----
     useEffect(() => {
@@ -40,26 +41,22 @@ export default function ExplorePage() {
             .finally(() => setLoading(false));
     }, []);
 
-    if (loading) {
-        return (
-            <div className="spinner-overlay">
-                <div className="spinner" />
-            </div>
-        );
-    }
-
     // ---- CLIENT-SIDE FILTERING ----
     // This runs on every render (whenever `search` or `typeFilter` state changes).
     // .filter() returns a NEW array with only the items that pass both conditions.
+    //
+    // The query is lower-cased ONCE here rather than inside the loop, where it
+    // would be recomputed for every project on every keystroke.
+    const query = search.trim().toLowerCase();
+
     const filtered = projects.filter((p) => {
-        // Search filter: check if the query appears in title, description, or skills
-        // .toLowerCase() makes the search case-insensitive
-        // `!search` means "if search is empty, match everything"
+        // Search filter: check if the query appears in title, description, or skills.
+        // `!query` means "if search is empty, match everything".
         const matchSearch =
-            !search ||
-            p.title.toLowerCase().includes(search.toLowerCase()) ||
-            p.description?.toLowerCase().includes(search.toLowerCase()) ||
-            p.requiredSkills?.toLowerCase().includes(search.toLowerCase());
+            !query ||
+            p.title.toLowerCase().includes(query) ||
+            p.description?.toLowerCase().includes(query) ||
+            p.requiredSkills?.toLowerCase().includes(query);
 
         // Type filter: "All" matches everything, otherwise must match exactly
         const matchType = typeFilter === "All" || p.type === typeFilter;
@@ -67,6 +64,15 @@ export default function ExplorePage() {
         // Both conditions must be true for the project to appear
         return matchSearch && matchType;
     });
+
+    // True when the user has narrowed the list in some way — used to decide
+    // whether to offer a "clear filters" action in the empty state.
+    const isFiltered = query !== "" || typeFilter !== "All";
+
+    const clearFilters = () => {
+        setSearch("");
+        setTypeFilter("All");
+    };
 
     return (
         <div className="page-container">
@@ -78,27 +84,31 @@ export default function ExplorePage() {
             {/* ---- SEARCH BAR ---- */}
             {/* The Search icon and input are styled together via the .search-bar class */}
             <div className="search-bar">
-                <Search />
+                <Search aria-hidden="true" />
                 <input
                     id="explore-search"
-                    type="text"
+                    type="search"
                     placeholder="Search by title, description, or skills…"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    // Every keystroke updates the `search` state, which triggers a re-render,
-                    // which re-runs the filter above, updating the displayed projects instantly.
+                    aria-label="Search projects"
+                // Every keystroke updates the `search` state, which triggers a re-render,
+                // which re-runs the filter above, updating the displayed projects instantly.
                 />
             </div>
 
             {/* ---- FILTER CHIPS ---- */}
-            {/* A row of buttons. Clicking one sets it as the active filter. */}
-            <div className="filter-bar">
+            {/* A row of buttons. Clicking one sets it as the active filter.        */}
+            {/* role="group" bundles them into one labelled control for assistive   */}
+            {/* tech; aria-pressed tells it which chip is currently on.             */}
+            <div className="filter-bar" role="group" aria-label="Filter by project type">
                 {TYPES.map((t) => (
                     <button
                         key={t}
                         // Dynamic class: adds "active" class to the currently selected filter
                         className={`filter-chip ${typeFilter === t ? "active" : ""}`}
                         onClick={() => setTypeFilter(t)}
+                        aria-pressed={typeFilter === t}
                     >
                         {t}
                     </button>
@@ -106,56 +116,57 @@ export default function ExplorePage() {
             </div>
 
             {/* ---- RESULTS ---- */}
-            {filtered.length === 0 ? (
+            {loading ? (
+                <>
+                    <LoadingAnnouncement label="Loading projects…" />
+                    <ProjectGridSkeleton count={6} />
+                </>
+            ) : filtered.length === 0 ? (
                 // Empty state when no projects match the search/filter
                 <div className="empty-state">
                     <Compass />
                     <h3>No projects found</h3>
-                    <p>Try adjusting your search or filters</p>
+                    <p>
+                        {isFiltered
+                            ? "No projects match your current search and filters."
+                            : "There are no public projects to explore yet."}
+                    </p>
+                    {/* Only offer to clear filters when there are filters to    */}
+                    {/* clear — otherwise the button would do nothing visible.   */}
+                    {isFiltered && (
+                        <button className="btn btn-secondary" onClick={clearFilters}>
+                            <X size={16} /> Clear filters
+                        </button>
+                    )}
                 </div>
             ) : (
-                // Project cards grid — same pattern as DashboardPage
-                <div className="projects-grid">
-                    {filtered.map((p, i) => (
-                        <div
-                            key={p.id}
-                            className="project-card"
-                            style={{ animationDelay: `${i * 0.06}s` }}
-                            onClick={() => navigate(`/projects/${p.id}`)}
-                        >
-                            <div className="project-card-header">
-                                <h3>{p.title}</h3>
-                                <span className={`badge ${p.status === "ACTIVE" ? "badge-success" : "badge-neutral"}`}>
-                                    {p.status}
-                                </span>
-                            </div>
-                            {p.description && (
-                                <p className="project-card-desc">{p.description}</p>
-                            )}
-                            <div className="tag-list">
-                                {p.requiredSkills?.split(",").slice(0, 5).map((s) => (
-                                    <span key={s} className="tag">{s.trim()}</span>
-                                ))}
-                            </div>
-                            <div className="project-card-footer">
-                                <div className="project-card-meta">
-                                    <Clock size={14} />
-                                    {new Date(p.createdAt).toLocaleDateString()}
-                                </div>
-                                <div style={{ display: "flex", gap: "0.375rem" }}>
-                                    <span className="badge badge-accent">{p.type}</span>
-                                    {/* Show domain badge only if the project has a domain */}
-                                    {p.domain && (
-                                        <span className="badge badge-info">
-                                            {p.domain.split(",")[0]}
-                                            {/* Show only the first domain if there are multiple */}
-                                        </span>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
-                    ))}
-                </div>
+                <>
+                    {/* A quiet result count. Worth showing because the filters   */}
+                    {/* above can silently hide most of the list, and without a   */}
+                    {/* count it is not obvious how much was filtered out.        */}
+                    {/* aria-live announces the new total as the user types.      */}
+                    <p
+                        className="form-hint"
+                        style={{ marginBottom: "0.85rem" }}
+                        aria-live="polite"
+                    >
+                        {filtered.length} project{filtered.length === 1 ? "" : "s"}
+                        {isFiltered && ` of ${projects.length}`}
+                    </p>
+
+                    {/* Project cards grid — the same shared card the dashboard uses */}
+                    <div className="projects-grid">
+                        {filtered.map((p, i) => (
+                            <ProjectCard
+                                key={p.id}
+                                project={p}
+                                index={i}
+                                maxSkills={5}
+                                showDomain
+                            />
+                        ))}
+                    </div>
+                </>
             )}
         </div>
     );

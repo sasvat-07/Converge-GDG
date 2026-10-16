@@ -14,6 +14,52 @@
   <!-- Inter font — the app's primary typeface, loaded in multiple weights -->
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
     rel="stylesheet" />
+
+  <!-- Tints mobile browser chrome to match the page. ThemeContext keeps this
+       in sync when the theme changes; this is just the initial value. -->
+  <meta name="theme-color" content="#f4f6fa" />
+
+  <!--
+      ========================================================================
+      THEME BOOT SCRIPT — RUNS BEFORE THE FIRST PAINT
+      ========================================================================
+      Without this, a user who has chosen dark mode would see a white flash:
+      the browser paints the default light palette, then React mounts,
+      ThemeContext runs its effect, and only THEN does the page turn dark.
+      That flash is jarring and looks broken.
+
+      This script is deliberately:
+        • INLINE  — an external file would need a network round-trip, during
+                    which the browser would already have painted.
+        • IN <head>, BEFORE the app script — it must run before any pixels
+                    are drawn. Scripts here block rendering, which is
+                    normally something to avoid, but is exactly what we
+                    want for these few lines.
+        • DUPLICATED LOGIC — it repeats a little of ThemeContext.tsx on
+                    purpose. React is not loaded yet, so it cannot import
+                    anything. The shared contract is the localStorage key
+                    "converge-theme" and the data-theme attribute.
+
+      Everything is wrapped in try/catch because localStorage throws (rather
+      than returning null) in some privacy configurations. A theme
+      preference is never worth a blank page.
+      ========================================================================
+    -->
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("converge-theme");
+        // Only an explicit "light"/"dark" gets stamped. "system" (and a
+        // missing value) intentionally leave the attribute off, so the
+        // @media (prefers-color-scheme) rule in index.css decides.
+        if (stored === "light" || stored === "dark") {
+          document.documentElement.setAttribute("data-theme", stored);
+        }
+      } catch (e) {
+        /* storage blocked — fall back to the CSS default */
+      }
+    })();
+  </script>
 </head>
 
 <body>
