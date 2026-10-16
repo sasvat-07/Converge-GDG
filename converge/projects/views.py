@@ -3,19 +3,21 @@ import logging
 from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
-from .models import ProjectEmbedding, ProjectJSON
-from .serializers import ProjectEmbeddingInputSerializer, ProjectEmbeddingSerializer, ProjectJSONSerializer
-from resumes.models import ResumeEmbedding, ResumeJSON
-from external.semantic_project import build_semantic_text_project
+
 from external.embed_project import embed_semantic_text_project
 from external.match_users_to_projects import (
-	semantic_relevance_filter,
+	PROJECT_TYPE_ALPHA,
 	compute_capability_score,
-	compute_trust_score,
 	compute_final_score,
-	PROJECT_TYPE_ALPHA
+	compute_trust_score,
+	semantic_relevance_filter,
 )
+from external.semantic_project import build_semantic_text_project
 from ratings.services import get_global_rating_data
+from resumes.models import ResumeEmbedding, ResumeJSON
+
+from .models import ProjectEmbedding, ProjectJSON
+from .serializers import ProjectEmbeddingInputSerializer, ProjectEmbeddingSerializer, ProjectJSONSerializer
 
 logger = logging.getLogger(__name__)
 
@@ -39,13 +41,13 @@ def normalize_project_type(raw) -> str:
 def generate_project_embedding(request):
 	"""
 	Generate semantic text and embedding from parsed project JSON.
-	
+
 	POST /api/embed/project/
 	Body: {
 		"project_id": 456,
 		"parsed_json": { ... parsed project data from Spring Boot ... }
 	}
-	
+
 	Returns: {
 		"project_id": 456,
 		"semantic_text": "...",
@@ -55,13 +57,13 @@ def generate_project_embedding(request):
 	}
 	"""
 	input_serializer = ProjectEmbeddingInputSerializer(data=request.data)
-	
+
 	if not input_serializer.is_valid():
 		return Response(input_serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-	
+
 	project_id = input_serializer.validated_data['project_id']
 	parsed_json = input_serializer.validated_data['parsed_json']
-	
+
 	try:
 		# Store project JSON for later matching (avoid requiring it in match request)
 		project_json_record, _ = ProjectJSON.objects.update_or_create(
@@ -71,10 +73,10 @@ def generate_project_embedding(request):
 
 		# Generate semantic text
 		semantic_text = build_semantic_text_project(parsed_json)
-		
+
 		# Generate embedding
 		embedding = embed_semantic_text_project(semantic_text)
-		
+
 		# Store or update
 		project_embedding, created = ProjectEmbedding.objects.update_or_create(
 			project_id=project_id,
@@ -83,7 +85,7 @@ def generate_project_embedding(request):
 				'embedding': embedding
 			}
 		)
-		
+
 		output_serializer = ProjectEmbeddingSerializer(project_embedding)
 		project_json_serializer = ProjectJSONSerializer(project_json_record)
 		return Response(
@@ -94,7 +96,7 @@ def generate_project_embedding(request):
 			},
 			status=status.HTTP_201_CREATED if created else status.HTTP_200_OK
 		)
-		
+
 	except Exception:
 		logger.exception("Project embedding failed for project_id=%s", project_id)
 		return Response(
@@ -107,9 +109,9 @@ def generate_project_embedding(request):
 def match_project(request, project_id):
 	"""
 	Find top-N matching resumes for a project using two-layer scoring.
-	
+
 	POST /api/project/match/{project_id}/?top=5
-	
+
 	Returns: {
 		"project_id": 456,
 		"matches": [
@@ -142,18 +144,18 @@ def match_project(request, project_id):
 		top_n = int(request.query_params.get('top', 5))
 	except ValueError:
 		top_n = 5
-	
+
 	try:
 		# Get project embedding
 		project_embedding_obj = ProjectEmbedding.objects.get(project_id=project_id)
 		proj_emb = project_embedding_obj.embedding
-		
+
 		if not proj_emb:
 			return Response(
 				{"error": f"Project {project_id} has no embedding"},
 				status=status.HTTP_400_BAD_REQUEST
 			)
-		
+
 		# Load stored project JSON; allow request body override if provided
 		stored_project_json = None
 		try:
@@ -167,35 +169,35 @@ def match_project(request, project_id):
 				{"error": "project JSON not found; provide project_json or store it first"},
 				status=status.HTTP_400_BAD_REQUEST
 			)
-		
+
 		project_type = normalize_project_type(proj_json.get("project_type"))
 		required_skills = proj_json.get("required_skills", [])
-		
+
 		results = []
 		total_resumes = ResumeEmbedding.objects.count()
 		resumes_with_embeddings = 0
 		passed_gate = 0
-		
+
 		logger.debug("Two-layer matching for project_id=%s", project_id)
 		logger.debug("Project type: %s, skills: %s", project_type, required_skills)
-		
+
 		# Phase 1: Semantic relevance filter
 		phase1_passes = []
 		semantic_candidates = []  # keep all with their scores for fallback if gate is too strict
-		
-		for idx, resume_emb in enumerate(ResumeEmbedding.objects.all(), 1):
+
+		for resume_emb in ResumeEmbedding.objects.all():
 			if not resume_emb.embedding:
 				logger.debug("resume_id=%s has no embedding", resume_emb.resume_id)
 				continue
-			
+
 			resumes_with_embeddings += 1
-			
+
 			# Apply semantic filter
 			passes, sem_score, interpretation = semantic_relevance_filter(
-				proj_emb, 
+				proj_emb,
 				resume_emb.embedding
 			)
-			
+
 			logger.debug("resume_id=%s semantic=%.4f (%s) passes=%s", resume_emb.resume_id, sem_score, interpretation, passes)
 			semantic_candidates.append({
 				"resume_id": resume_emb.resume_id,
@@ -204,17 +206,17 @@ def match_project(request, project_id):
 				"interpretation": interpretation,
 				"passed": passes,
 			})
-			
+
 			if not passes:
 				continue
-			
+
 			passed_gate += 1
 			phase1_passes.append({
 				'resume_id': resume_emb.resume_id,
 				'embedding': resume_emb.embedding,
 				'semantic_score': sem_score
 			})
-		
+
 		logger.debug("Phase 1: %d/%d passed the semantic gate", passed_gate, resumes_with_embeddings)
 
 		# Fallback: if no one passed the semantic gate, take the top-N by semantic score to continue scoring
@@ -230,13 +232,13 @@ def match_project(request, project_id):
 				for c in top_semantic
 			]
 			logger.debug("Semantic gate too strict; continuing with top %d by semantic score", len(phase1_passes))
-		
+
 		#we have two phases to compute scores
 		#first one is based on the embeddings, gives semantic score
 
 		#second one has two layers capability and alignment, trust and execution
 		#-----------------------------------------------------------------------
-		
+
 		# Phase 2: Two-layer scoring
 		# Fetch stored resume JSONs for candidates we will score
 		resume_ids = [candidate['resume_id'] for candidate in phase1_passes]
@@ -251,16 +253,16 @@ def match_project(request, project_id):
 
 		for candidate in phase1_passes:
 			resume_id = candidate['resume_id']
-			
+
 			# Get resume JSON from local store, fallback to provided body
 			user_json = stored_resume_jsons.get(resume_id) or fallback_resume_jsons.get(str(resume_id), {}) or {}
-			
+
 			# Extract data
 			profile = user_json.get("profile", {})
 			skills = user_json.get("skills", {})
 			experience = user_json.get("experience_level", {})
 			reputation = user_json.get("reputation_signals", {})
-			
+
 			# Layer 1: Capability and Alignment
 			capability_data = compute_capability_score(
 				proj_emb,
@@ -270,7 +272,7 @@ def match_project(request, project_id):
 				skills,
 				experience.get("overall", "beginner")
 			)
-			
+
 			# Layer 2: Trust and Execution
 			# Fetch ratings and fall back to neutral defaults if unavailable
 			global_rating_data = {
@@ -286,23 +288,23 @@ def match_project(request, project_id):
 			completed_projects = reputation.get("completed_projects", 0)
 			dropped_projects = 0  # TODO: from project history
 			availability = profile.get("availability", "medium")
-			
+
 			trust_data = compute_trust_score(
 				global_rating,
 				completed_projects,
 				dropped_projects,
 				availability
 			)
-			
+
 			# Final score
 			final_score_data = compute_final_score(
 				capability_data["capability_score"],
 				trust_data["trust_score"],
 				project_type
 			)
-			
+
 			logger.debug("resume_id=%s final=%.4f", resume_id, final_score_data['final_score'])
-			
+
 			results.append({
 				"resume_id": resume_id,
 				"final_score": final_score_data["final_score"],
@@ -316,15 +318,15 @@ def match_project(request, project_id):
 					"availability": availability
 				}
 			})
-		
+
 		# Sort by final score
 		results.sort(key=lambda r: r["final_score"], reverse=True)
-		
+
 		logger.info(
 			"Matched project_id=%s: %d resumes, %d with embeddings, %d passed gate, %d results",
 			project_id, total_resumes, resumes_with_embeddings, passed_gate, len(results),
 		)
-		
+
 		return Response({
 			"project_id": project_id,
 			"project_type": project_type,
@@ -346,7 +348,7 @@ def match_project(request, project_id):
 				"passed_filter": passed_gate
 			}
 		}, status=status.HTTP_200_OK)
-		
+
 	except ProjectEmbedding.DoesNotExist:
 		return Response(
 			{"error": f"Project {project_id} not found or has no embedding"},

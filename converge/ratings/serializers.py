@@ -1,4 +1,5 @@
 from rest_framework import serializers
+
 from .models import Rating
 
 
@@ -23,7 +24,7 @@ class SubmitRatingSerializer(serializers.Serializer):
 	ratee_id = serializers.IntegerField()
 	project_id = serializers.CharField(max_length=64)
 	category_scores = serializers.JSONField()
-	
+
 	def to_internal_value(self, data):
 		"""Convert string IDs to integers if needed."""
 		data = data.copy() if hasattr(data, 'copy') else dict(data)
