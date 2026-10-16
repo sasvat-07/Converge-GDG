@@ -33,8 +33,10 @@ export function DataSettings() {
     setDeleting(true);
     try {
       await meApi.deleteAccount(typed);
+      // Leave the signed-in area first (committed synchronously, not as a transition), so the
+      // auth guard doesn't re-render the old page signed out and bounce us to /login.
+      await navigate("/", { replace: true, flushSync: true });
       signOut("deleted");
-      navigate("/", { replace: true });
       addToast("Your account has been deleted.", "info");
     } catch (e) {
       addToast(errorMessage(e), "error");
