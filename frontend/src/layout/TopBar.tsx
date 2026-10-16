@@ -40,10 +40,10 @@ export function TopBar({ onOpenMenu, onOpenPalette, onShowShortcuts, onFeedback 
         </ol>
       </nav>
       <div className="topbar-actions">
-        <button type="button" className="topbar-search" onClick={onOpenPalette}>
+        <button type="button" className="topbar-search" onClick={onOpenPalette} aria-keyshortcuts="Control+K Meta+K">
           <Search size={16} aria-hidden="true" />
-          <span>Search</span>
-          <kbd>{isMac ? "⌘K" : "Ctrl K"}</kbd>
+          <span className="topbar-search-label">Search</span>
+          <kbd aria-hidden="true">{isMac ? "⌘K" : "Ctrl K"}</kbd>
         </button>
         <NotificationsPopover />
         <UserMenu onShowShortcuts={onShowShortcuts} onFeedback={onFeedback} />

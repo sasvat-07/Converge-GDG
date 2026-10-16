@@ -1,0 +1,23 @@
+# End-to-end test stack: real API, ML service and database, with Gemini replaced by a stub that
+# returns a fixed parsed resume. Used by .github/workflows/e2e.yml and `npm run test:e2e`.
+services:
+  gemini-stub:
+    image: wiremock/wiremock:3.13.1
+    volumes:
+      - ./frontend/e2e/stubs:/home/wiremock:ro
+
+  api:
+    environment:
+      CONVERGE_GEMINI_API_KEY: e2e-stub-key
+      CONVERGE_GEMINI_BASE_URL: http://gemini-stub:8080
+      CONVERGE_ML_SYNC_INTERVAL: 2s
+      CONVERGE_ADMIN_BOOTSTRAP_EMAILS: admin@e2e.test
+      CONVERGE_ADMIN_ALLOW_UNVERIFIED_BOOTSTRAP: "true"
+      CONVERGE_AUTH_RATE_LIMIT_AUTH_REQUESTS_PER_MINUTE: "1000"
+    depends_on:
+      gemini-stub:
+        condition: service_started
+
+  ml:
+    environment:
+      EMBEDDING_BACKEND: fake

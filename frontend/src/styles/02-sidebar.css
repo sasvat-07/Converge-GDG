@@ -182,6 +182,13 @@
     transform: translateX(0);
   }
 
+  /* A closed drawer is off-screen; also take it out of the tab order and the accessibility
+     tree once the slide-out transition has finished. */
+  .sidebar:not(.open) {
+    visibility: hidden;
+    transition: transform var(--transition-base), visibility 0s linear 220ms;
+  }
+
   /* Only reveal the close button once the drawer is actually open. */
   .sidebar.open .sidebar-close {
     display: flex;
