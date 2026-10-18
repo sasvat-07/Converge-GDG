@@ -25,3 +25,6 @@ converge/staticfiles/
 playwright-report/
 test-results/
 coverage/
+
+# tasteskill working files (direction sheet, inspector screenshots, notes)
+.taste-skill/
