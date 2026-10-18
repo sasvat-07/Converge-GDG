@@ -60,7 +60,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       meta.setAttribute("name", "theme-color");
       document.head.appendChild(meta);
     }
-    meta.setAttribute("content", resolvedTheme === "dark" ? "#0a0e16" : "#f4f6fa");
+    meta.setAttribute("content", resolvedTheme === "dark" ? "#191919" : "#efefec");
   }, [resolvedTheme]);
 
   const update = useCallback((patch: Partial<Preferences>) => setPrefs((p) => ({ ...p, ...patch })), []);

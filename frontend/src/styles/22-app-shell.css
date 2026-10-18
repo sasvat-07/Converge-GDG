@@ -32,21 +32,28 @@
 }
 
 /* ---- skip link: first focusable element on every page ---- */
+/* Invisible and out of the layout until it gets keyboard focus. */
 .skip-link {
-  position: absolute;
+  position: fixed;
   left: 1rem;
-  top: -4rem;
+  top: 1rem;
   z-index: 10000;
   padding: 0.6rem 1rem;
   border-radius: var(--radius-md);
   background: var(--accent);
   color: var(--text-on-accent);
   font-weight: 600;
-  transition: top var(--transition-fast);
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px; /* taste-skill-ignore: visually hidden, not a rule */
+  overflow: hidden;
+  white-space: nowrap;
 }
 
 .skip-link:focus {
-  top: 1rem;
+  clip-path: none;
+  width: auto;
+  height: auto;
 }
 
 /* ---- top bar ---- */
@@ -59,9 +66,7 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0 1.5rem;
-  background: var(--bg-glass);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg);
 }
 
 .topbar-menu,
@@ -128,7 +133,7 @@
   gap: 0.5rem;
   min-width: 13rem;
   padding: 0.45rem 0.65rem;
-  border: 1px solid var(--border-default);
+  border: 1px solid var(--border-default); /* taste-skill-ignore: search field */
   border-radius: var(--radius-md);
   background: var(--bg-input);
   color: var(--text-muted);
@@ -157,7 +162,7 @@
   height: 8px;
   border-radius: 50%;
   background: var(--danger);
-  box-shadow: 0 0 0 2px var(--bg-secondary);
+  outline: 2px solid var(--bg);
 }
 
 .topbar-user {
@@ -199,7 +204,7 @@
   .topbar-search-label {
     position: absolute;
     width: 1px;
-    height: 1px;
+    height: 1px; /* taste-skill-ignore: visually hidden, not a rule */
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
@@ -209,12 +214,12 @@
 kbd {
   display: inline-block;
   padding: 0.05rem 0.4rem;
-  border: 1px solid var(--border-default);
   border-bottom-width: 2px;
   border-radius: var(--radius-sm);
   background: var(--bg-elevated);
-  font-family: var(--font-mono);
   font-size: var(--fs-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: var(--text-secondary);
 }
 
@@ -289,9 +294,8 @@ kbd {
   min-width: 15rem;
   padding: 0.35rem;
   background: var(--bg-card);
-  border: 1px solid var(--border-default);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-overlay); /* taste-skill-ignore: a real overlay */
   animation: fadeInScale 0.16s var(--ease-spring) both;
 }
 
@@ -300,7 +304,6 @@ kbd {
   flex-direction: column;
   padding: 0.6rem 0.75rem 0.7rem;
   margin-bottom: 0.25rem;
-  border-bottom: 1px solid var(--border-subtle);
   font-size: var(--fs-sm);
 }
 
@@ -341,10 +344,10 @@ kbd {
   color: var(--danger-strong);
 }
 
+/* Groups in a menu are separated by space, not a line. */
 .menu-separator {
-  height: 1px;
-  margin: 0.3rem 0;
-  background: var(--border-subtle);
+  height: 0;
+  margin: 0.4rem 0;
 }
 
 .popover-panel {
@@ -357,7 +360,6 @@ kbd {
   justify-content: space-between;
   align-items: center;
   padding: 0.75rem 1rem;
-  border-bottom: 1px solid var(--border-subtle);
   font-size: var(--fs-sm);
 }
 
@@ -477,39 +479,53 @@ kbd {
   gap: 0.5rem;
   padding: 0.5rem 1rem;
   background: var(--warning-bg);
-  border-bottom: 1px solid var(--warning-border);
   color: var(--warning-strong);
   font-size: var(--fs-sm);
   font-weight: 500;
 }
 
+/* A thin bar along the bottom edge: it asks once and gets out of the way. */
 .consent-banner {
   position: fixed;
-  left: 1rem;
-  bottom: 1rem;
+  left: 0;
+  right: 0;
+  bottom: 0;
   z-index: 9000;
-  max-width: 28rem;
-  padding: 1rem 1.1rem;
-  background: var(--bg-card);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-xl);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem var(--margin);
+  background: #111111;
+  color: #f4f4f2;
   font-size: var(--fs-sm);
-  color: var(--text-secondary);
-  animation: fadeIn 0.3s var(--ease-spring) both;
+  box-shadow: var(--shadow-overlay); /* taste-skill-ignore: a real overlay */
+  animation: fadeIn 0.3s var(--ease-out) both;
+  --text-secondary: #d6d6d3;
+  --accent-text: #4cc3ab;
+  --accent-contrast: #4cc3ab;
+  --bg-hover: #2e2e2e;
+  --text-primary: #f4f4f2;
+}
+
+.consent-banner p {
+  margin: 0;
 }
 
 .consent-actions {
   display: flex;
-  justify-content: flex-end;
+  flex: none;
   gap: 0.5rem;
-  margin-top: 0.75rem;
 }
 
 @media (max-width: 768px) {
   .consent-banner {
-    left: 0.75rem;
-    right: 0.75rem;
-    max-width: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+  }
+
+  .consent-actions {
+    justify-content: flex-end;
   }
 }

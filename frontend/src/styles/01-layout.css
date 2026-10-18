@@ -4,13 +4,13 @@
 
 .app-shell {
   display: flex;
-  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .app-main {
   flex: 1;
   margin-left: var(--sidebar-width);
-  min-height: 100vh;
+  min-height: 100dvh;
   /* min-width: 0 lets this flex child shrink below the intrinsic width of
      its content. Without it, a wide table or long unbroken string inside
      a page would force the whole shell wider and create a horizontal

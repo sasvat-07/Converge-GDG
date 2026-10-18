@@ -25,7 +25,6 @@
 .suggestions-section {
   margin-top: 2rem;
   padding-top: 2rem;
-  border-top: 1px solid var(--border-subtle);
   animation: fadeIn 0.4s var(--ease-spring) both;
 }
 
@@ -47,8 +46,7 @@
 
 /* ---- the "find teammates" call to action ---- */
 .find-teammates-cta {
-  background: linear-gradient(160deg, var(--accent-bg), transparent 70%);
-  border: 1px solid var(--accent-border);
+  background: var(--accent-tint);
   border-radius: var(--radius-lg);
   padding: 1.5rem;
   text-align: center;
@@ -68,18 +66,13 @@
 .find-teammates-cta-icon {
   width: 48px;
   height: 48px;
-  /* This previously carried `background: var(--primary)` (an undefined
-     variable, so no background at all) together with
-     `color: linear-gradient(...)` — which is invalid CSS, since `color`
-     only accepts a colour. The gradient belongs on `background`. */
-  background: var(--gradient-primary);
+  background: var(--accent);
   color: var(--text-on-accent);
   border-radius: var(--radius-full);
   display: flex;
   align-items: center;
   justify-content: center;
   margin: 0 auto 0.9rem;
-  box-shadow: var(--shadow-glow);
 }
 
 .find-teammates-cta h3 {
@@ -98,7 +91,7 @@
 }
 
 .find-teammates-btn {
-  background: var(--gradient-primary);
+  background: var(--accent);
   color: var(--text-on-accent);
   border: none;
   border-radius: var(--radius-md);
@@ -112,25 +105,21 @@
   justify-content: center;
   gap: 0.5rem;
   cursor: pointer;
-  box-shadow: var(--shadow-sm);
   transition: box-shadow var(--transition-fast), transform var(--transition-fast);
 }
 
 .find-teammates-btn:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: var(--shadow-md), var(--shadow-glow);
 }
 
 .find-teammates-btn:active:not(:disabled) {
   transform: translateY(0);
-  box-shadow: var(--shadow-xs);
 }
 
 .find-teammates-btn:disabled {
   opacity: 0.7;
   cursor: not-allowed;
   transform: none;
-  box-shadow: none;
 }
 
 /* ---- suggestion card grids ---- */
@@ -156,13 +145,11 @@
 .suggestion-card-lg {
   position: relative;
   background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   padding: 1.15rem;
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
-  box-shadow: var(--shadow-sm);
   cursor: pointer;
   transition: border-color var(--transition-base), box-shadow var(--transition-base),
     transform var(--transition-base);
@@ -176,7 +163,6 @@
 .suggestion-card:hover,
 .suggestion-card-lg:hover {
   border-color: var(--accent-border);
-  box-shadow: var(--shadow-lg);
   transform: translateY(-3px);
 }
 
@@ -184,7 +170,8 @@
 .suggestion-card-lg:focus-visible {
   outline: none;
   border-color: var(--accent);
-  box-shadow: var(--ring), var(--shadow-md);
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-offset);
 }
 
 /* An already-invited candidate is marked with the success colour so the
@@ -192,7 +179,7 @@
 .suggestion-card--invited,
 .suggestion-card-lg.suggestion-card--invited {
   border-color: var(--success-border);
-  background: linear-gradient(160deg, var(--success-bg), transparent 60%), var(--bg-card);
+  background: var(--success-bg);
 }
 
 .suggestion-card--invited:hover,
@@ -249,7 +236,6 @@
   font-weight: 600;
   background: var(--success-bg);
   color: var(--success-strong);
-  border: 1px solid var(--success-border);
   flex-shrink: 0;
 }
 
@@ -261,7 +247,6 @@
   padding: 0.7rem 0.75rem;
   border-radius: var(--radius-md);
   background: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
 }
 
 .suggestion-score-row {

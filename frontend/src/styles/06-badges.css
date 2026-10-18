@@ -7,16 +7,18 @@
   align-items: center;
   gap: 0.25rem;
   padding: 0.2rem 0.6rem;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   font-size: var(--fs-2xs);
   font-weight: 600;
   line-height: 1.5;
   white-space: nowrap;
-  border: 1px solid transparent;
-  /* Badges frequently hold shouty API values like "ACTIVE". Slight
-     letter-spacing keeps all-caps text from looking cramped. */
-  letter-spacing: 0.02em;
 }
+
+/* A project's kind, in its poster colour (tokens.css). */
+.badge-kind--hackathon { background: var(--kind-hackathon); color: var(--kind-hackathon-ink); }
+.badge-kind--research { background: var(--kind-research); color: var(--kind-research-ink); }
+.badge-kind--startup { background: var(--kind-startup); color: var(--kind-startup-ink); }
+.badge-kind--open_source { background: var(--kind-open-source); color: var(--kind-open-source-ink); }
 
 /* Each badge pairs a tinted background with the *-strong text colour.
    The strong variants exist precisely for this: badge text is small, so
@@ -73,7 +75,7 @@
   align-items: center;
   gap: 0.25rem;
   padding: 0.2rem 0.6rem;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   font-size: var(--fs-2xs);
   font-weight: 550;
   line-height: 1.5;
@@ -81,7 +83,6 @@
   color: var(--accent-contrast);
   /* Was a hardcoded indigo rgba(99,102,241,…) while the accent was blue,
      so tag borders never matched their own fill. */
-  border: 1px solid var(--accent-border);
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;

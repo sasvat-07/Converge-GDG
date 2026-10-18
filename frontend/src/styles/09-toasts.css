@@ -26,7 +26,6 @@
 .toast {
   pointer-events: auto;
   background: var(--bg-card);
-  border: 1px solid var(--border-default);
   border-radius: var(--radius-lg);
   padding: 0.75rem 0.85rem;
   display: flex;
@@ -34,7 +33,7 @@
   gap: 0.6rem;
   font-size: var(--fs-base);
   color: var(--text-primary);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-overlay); /* taste-skill-ignore: a real overlay */
   animation: slideInRight 0.3s var(--ease-spring) both;
   min-width: 288px;
   max-width: 420px;
@@ -50,14 +49,7 @@
   }
 }
 
-.toast:hover {
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-xl);
-}
-
-/* The coloured icon tile carries the success/error/info meaning. It
-   replaces the old approach of a plain text glyph ("✓" / "✕" / "ℹ")
-   sitting inline with the message. */
+/* The coloured icon tile carries the success/error/info meaning. */
 .toast-icon {
   display: flex;
   align-items: center;

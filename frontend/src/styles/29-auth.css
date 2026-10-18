@@ -1,0 +1,258 @@
+/* ================================================================== */
+/*  29. SIGN-IN AND SIGN-UP: the split stage                          */
+/* ================================================================== */
+/* A chapter field with one short statement on one side, the form on charcoal on the other.
+   On phones the form comes first. The form keeps the app's controls (fields may have lines). */
+
+.auth-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  min-height: 100dvh;
+  /* the form side is charcoal in both themes */
+  color-scheme: dark;
+  --bg: #191919;
+  --surface: #242424;
+  --surface-2: #2f2f2f;
+  --ink: #f4f4f2;
+  --ink-2: #d6d6d3;
+  --muted: #a8a8a4;
+  --bg-input: #242424;
+  --bg-card: #242424;
+  --bg-hover: #2f2f2f;
+  --text-primary: #f4f4f2;
+  --text-secondary: #d6d6d3;
+  --text-muted: #a8a8a4;
+  --border-default: #6b6b67;
+  --border-hover: #8c8c87;
+  --accent-text: #4cc3ab;
+  --accent-contrast: #4cc3ab;
+  --danger-bg: #431c1c;
+  --danger-strong: #ff8a8a;
+  background: #191919;
+  color: var(--ink);
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: clamp(1.25rem, 3vw, 2.75rem);
+  min-height: 100%;
+}
+
+.auth-field .photo-strip {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.auth-field .poster-wordmark {
+  color: inherit;
+}
+
+.auth-field-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.auth-statement {
+  font-size: clamp(3rem, 6.4vw, 7rem);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 0.9;
+}
+
+.auth-statement span {
+  display: block;
+}
+
+.auth-statement .line--dark {
+  color: var(--chapter-ink-2);
+}
+
+.auth-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(1.5rem, 5vw, 5rem);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 34rem;
+}
+
+.auth-card--wide {
+  max-width: 44rem;
+}
+
+.auth-card h1 {
+  font-size: clamp(2rem, 3vw, 2.75rem);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.auth-card p.subtitle {
+  color: var(--text-secondary);
+  font-size: 1.0625rem;
+  margin: 0.6rem 0 1.75rem;
+}
+
+.auth-card p {
+  max-width: 60ch;
+}
+
+.auth-card .form-label {
+  font-size: 1rem;
+}
+
+.auth-card .form-hint,
+.auth-card .form-error,
+.auth-card .checkbox {
+  font-size: 1rem;
+  max-width: 62ch;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.auth-form .form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem;
+}
+
+.auth-form .form-label {
+  display: block;
+  margin-bottom: 0.45rem;
+}
+
+.auth-form .form-input,
+.auth-form .form-select,
+.auth-form .form-textarea {
+  height: 3.1rem;
+  padding: 0 1rem;
+  font-size: var(--fs-md);
+}
+
+.auth-form .input-icon-wrapper .form-input {
+  padding-right: 3rem;
+}
+
+.auth-form .form-textarea {
+  height: auto;
+  padding: 0.9rem 1rem;
+}
+
+.auth-form .input-icon-wrapper {
+  position: relative;
+}
+
+.auth-form .input-icon {
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  display: flex;
+  pointer-events: none;
+}
+
+.auth-form .input-icon-wrapper:focus-within .input-icon {
+  color: var(--accent-text);
+}
+
+.auth-form .btn-primary {
+  height: 3.1rem;
+  font-size: var(--fs-md);
+  font-weight: 700;
+  margin-top: 0.5rem;
+}
+
+.auth-switch {
+  margin-top: 1.5rem;
+  font-size: var(--fs-base);
+  color: var(--text-secondary);
+}
+
+.auth-switch a {
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.auth-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin-top: 2.5rem;
+  font-size: var(--fs-sm);
+}
+
+.auth-links a {
+  color: var(--text-secondary);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media (max-width: 860px) {
+  .auth-stage {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-side {
+    padding: 1.5rem 1.25rem 2.5rem;
+  }
+
+  /* The field stays first but short: the wordmark and the statement, then straight to the form. */
+  .auth-field {
+    min-height: 0;
+    gap: 1.25rem;
+  }
+
+  .auth-field .photo-strip {
+    display: none;
+  }
+
+  .auth-statement {
+    font-size: 15vw;
+  }
+
+  .auth-form .form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduce"]) .auth-statement span {
+    animation: rise var(--t-reveal) var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 110ms + 120ms);
+  }
+
+  /* The form arrives part by part, in reading order. */
+  :root:not([data-motion="reduce"]) .auth-card > *,
+  :root:not([data-motion="reduce"]) .auth-form > *,
+  :root:not([data-motion="reduce"]) .auth-field .photo-strip li {
+    animation: rise 600ms var(--ease-out) both;
+  }
+
+  :root:not([data-motion="reduce"]) .auth-card > :nth-child(2),
+  :root:not([data-motion="reduce"]) .auth-form > :nth-child(1),
+  :root:not([data-motion="reduce"]) .auth-field .photo-strip li:nth-child(1) { animation-delay: 80ms; }
+  :root:not([data-motion="reduce"]) .auth-card > :nth-child(3),
+  :root:not([data-motion="reduce"]) .auth-form > :nth-child(2),
+  :root:not([data-motion="reduce"]) .auth-field .photo-strip li:nth-child(2) { animation-delay: 160ms; }
+  :root:not([data-motion="reduce"]) .auth-card > :nth-child(4),
+  :root:not([data-motion="reduce"]) .auth-form > :nth-child(3),
+  :root:not([data-motion="reduce"]) .auth-field .photo-strip li:nth-child(3) { animation-delay: 240ms; }
+  :root:not([data-motion="reduce"]) .auth-card > :nth-child(n + 5),
+  :root:not([data-motion="reduce"]) .auth-form > :nth-child(n + 4),
+  :root:not([data-motion="reduce"]) .auth-field .photo-strip li:nth-child(4) { animation-delay: 320ms; }
+}

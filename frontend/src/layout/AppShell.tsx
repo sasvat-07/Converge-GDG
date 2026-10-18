@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import { ConsentBanner } from "../components/ConsentBanner";
 import { ErrorBoundary } from "../components/ErrorBoundary";
 import { usePreferences } from "../context/preferences";
 import { PageMetaProvider } from "../context/PageMetaProvider";
@@ -56,6 +57,7 @@ export function AppShell() {
       <ShortcutsDialog open={shortcuts} onClose={() => setShortcuts(false)} />
       <FeedbackDialog open={feedback} onClose={() => setFeedback(false)} />
       <WhatsNewDialog />
+      <ConsentBanner />
     </PageMetaProvider>
   );
 }

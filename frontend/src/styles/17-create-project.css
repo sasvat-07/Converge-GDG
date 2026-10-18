@@ -5,10 +5,8 @@
 .create-project-form {
   max-width: 680px;
   background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   padding: 1.75rem;
-  box-shadow: var(--shadow-sm);
 }
 
 @media (max-width: 560px) {
@@ -44,7 +42,7 @@
   gap: 0.35rem;
   padding: 0.45rem 0.5rem;
   background: var(--bg-input);
-  border: 1px solid var(--border-default);
+  border: 1px solid var(--border-default); /* taste-skill-ignore: form field */
   border-radius: var(--radius-md);
   min-height: 42px;
   cursor: text;
@@ -57,7 +55,8 @@
 
 .tag-input-container:focus-within {
   border-color: var(--accent);
-  box-shadow: var(--ring);
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-offset);
 }
 
 .tag-input-container .tag {

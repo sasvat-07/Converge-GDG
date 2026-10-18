@@ -1,9 +1,9 @@
 import { Clock, Lock, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { ProjectSummary } from "../api/types";
-import { useTaxonomy } from "../api/queries";
 import { formatDate } from "../lib/format";
 import { Avatar } from "./Avatar";
+import { KindBadge } from "./KindBadge";
 import { StatusBadge } from "./StatusBadge";
 
 interface ProjectCardProps {
@@ -14,8 +14,6 @@ interface ProjectCardProps {
 
 /** Project summary card; the whole card is one link to the project page. */
 export function ProjectCard({ project: p, index = 0, maxSkills = 4 }: ProjectCardProps) {
-  const { data: taxonomy } = useTaxonomy();
-  const typeLabel = taxonomy?.projectTypes.find((t) => t.value === p.type)?.label ?? p.type;
   const visible = p.requiredSkills.slice(0, maxSkills);
   const hidden = p.requiredSkills.length - visible.length;
 
@@ -59,7 +57,7 @@ export function ProjectCard({ project: p, index = 0, maxSkills = 4 }: ProjectCar
               <Lock size={11} aria-hidden="true" /> Private
             </span>
           )}
-          <span className="badge badge-accent">{typeLabel}</span>
+          <KindBadge type={p.type} />
         </div>
       </div>
       <div className="project-card-meta project-card-date">

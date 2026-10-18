@@ -10,13 +10,11 @@
 
 .notification-card {
   background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   padding: 1.1rem 1.15rem;
   display: flex;
   align-items: center;
   gap: 0.9rem;
-  box-shadow: var(--shadow-sm);
   opacity: 0;
   animation: fadeIn 0.35s var(--ease-spring) both;
   transition: border-color var(--transition-base), box-shadow var(--transition-base);
@@ -24,7 +22,6 @@
 
 .notification-card:hover {
   border-color: var(--border-default);
-  box-shadow: var(--shadow-md);
 }
 
 @media (max-width: 620px) {

@@ -53,9 +53,9 @@ export function LoginPage() {
   const microsoftEnabled = config.data?.microsoft.enabled ?? false;
 
   return (
-    <AuthLayout background="/login-bg.webp">
-      <h1>Converge</h1>
-      <p className="subtitle">Where ideas meet collaborators.</p>
+    <AuthLayout alternative={{ to: "/register", label: "Create an account" }} chapter="research" statement={["Your team", "is waiting."]}>
+      <h1>Sign in</h1>
+      <p className="subtitle">Welcome back to Converge.</p>
 
       {formError && (
         <div className="form-alert" role="alert">

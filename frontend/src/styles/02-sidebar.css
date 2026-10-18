@@ -7,9 +7,22 @@
   top: 0;
   left: 0;
   width: var(--sidebar-width);
-  height: 100vh;
-  background: var(--bg-secondary);
-  border-right: 1px solid var(--border-subtle);
+  height: 100dvh;
+  /* The sidebar is the one charcoal poster block in the app, in both themes. Its children read
+     these local values instead of the page's. */
+  background: var(--sidebar-bg);
+  color-scheme: dark;
+  --text-primary: #f4f4f2;
+  --text-secondary: #d6d6d3;
+  --text-muted: #a8a8a4;
+  --bg-hover: #2e2e2e;
+  --bg-card: #262626;
+  --surface: #262626;
+  --surface-2: #2e2e2e;
+  --ink: #f4f4f2;
+  --muted: #a8a8a4;
+  --accent-text: #4cc3ab;
+  --accent-contrast: #4cc3ab;
   display: flex;
   flex-direction: column;
   z-index: 100;
@@ -22,7 +35,6 @@
   align-items: center;
   gap: 0.7rem;
   padding: 1.15rem 1.25rem;
-  border-bottom: 1px solid var(--border-subtle);
   flex-shrink: 0;
 }
 
@@ -113,28 +125,21 @@
 }
 
 /* ---- active nav item ---- */
+/* The current page is a filled block in the action colour. */
 .sidebar-link.active {
-  background: var(--accent-bg);
-  color: var(--accent-contrast);
+  background: var(--accent);
+  color: var(--accent-ink);
   font-weight: 600;
 }
 
-.sidebar-link.active .sidebar-link-icon {
-  color: var(--accent);
+.sidebar-link.active .sidebar-link-icon,
+.sidebar-link.active:hover .sidebar-link-icon {
+  color: var(--accent-ink);
 }
 
-/* The vertical accent bar on the active item. A ::before pseudo-element
-   avoids an extra empty <span> in the markup. */
-.sidebar-link.active::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 3px;
-  height: 55%;
-  background: var(--accent);
-  border-radius: 0 var(--radius-full) var(--radius-full) 0;
+.sidebar-link.active:hover {
+  background: var(--accent-strong);
+  color: var(--accent-ink);
 }
 
 .sidebar-badge {
@@ -157,7 +162,6 @@
 /* ---- footer ---- */
 .sidebar-footer {
   padding: 0.75rem;
-  border-top: 1px solid var(--border-subtle);
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
@@ -175,7 +179,7 @@
        transform (rather than `left`) keeps the slide on the compositor,
        so it stays smooth on low-end phones. */
     transform: translateX(-100%);
-    box-shadow: var(--shadow-xl);
+    box-shadow: var(--shadow-overlay); /* taste-skill-ignore: a real overlay */
   }
 
   .sidebar.open {
@@ -198,9 +202,8 @@
     display: block;
     position: fixed;
     inset: 0;
-    background: rgba(2, 6, 23, 0.55);
+    background: rgba(17, 17, 17, 0.6);
     z-index: 99;
-    backdrop-filter: blur(3px);
     animation: fadeIn 0.2s ease both;
   }
 }

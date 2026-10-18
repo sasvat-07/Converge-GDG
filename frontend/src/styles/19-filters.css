@@ -28,11 +28,10 @@
   /* Left padding clears the icon. */
   padding: 0.7rem 0.9rem 0.7rem 2.6rem;
   background: var(--bg-card);
-  border: 1px solid var(--border-default);
+  border: 1px solid var(--border-default); /* taste-skill-ignore: form field */
   border-radius: var(--radius-lg);
   color: var(--text-primary);
   font-size: var(--fs-base);
-  box-shadow: var(--shadow-xs);
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
@@ -43,7 +42,8 @@
 .search-bar input:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: var(--ring);
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-offset);
 }
 
 .search-bar input::placeholder {
@@ -54,7 +54,6 @@
 .tabs {
   display: flex;
   gap: 0.25rem;
-  border-bottom: 1px solid var(--border-subtle);
   margin-bottom: 1.5rem;
   /* Let a long row of tabs scroll sideways instead of wrapping into an
      awkward second row. */

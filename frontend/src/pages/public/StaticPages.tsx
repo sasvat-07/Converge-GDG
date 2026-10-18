@@ -1,11 +1,43 @@
+import type { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { usePageMeta } from "../../context/pageMeta";
+import { KIND_LABEL, KINDS, MATCHING } from "../../lib/matching";
+import { useReveal, type Chapter } from "./chapters";
+import { PhotoStrip } from "./PhotoStrip";
+
+/** A reading page: a colour field with the title, then the text on charcoal in a 66ch measure. */
+function ReadPage({ chapter, title, lead, children }: { chapter: Chapter; title: string; lead?: ReactNode; children: ReactNode }) {
+  const ref = useReveal<HTMLElement>();
+  return (
+    <article ref={ref}>
+      <header className="chapter read-head" data-chapter={chapter}>
+        <h1 data-reveal>{title}</h1>
+        {lead && (
+          <p data-reveal style={{ "--i": 1 } as CSSProperties}>
+            {lead}
+          </p>
+        )}
+      </header>
+      <div className="chapter read-strip" data-chapter="charcoal">
+        <PhotoStrip label="Hackathons, research, startups and open source: the kinds of project on Converge" />
+      </div>
+      <div className="chapter read-body" data-chapter="charcoal">
+        <div className="prose">{children}</div>
+      </div>
+    </article>
+  );
+}
+
+const pct = (n: number) => Math.round(n * 100);
 
 export function HelpPage() {
   usePageMeta("Help");
   return (
-    <article className="prose-page">
-      <h1>Help</h1>
+    <ReadPage
+      chapter="research"
+      title="How Converge works"
+      lead="From your resume to a team, and what the matcher weighs on the way."
+    >
       <h2>Getting started</h2>
       <ol>
         <li>Sign in with your campus Microsoft account (or e-mail and password, if your campus allows it).</li>
@@ -21,6 +53,24 @@ export function HelpPage() {
         whether their experience suits the kind of project. The second looks at track record: projects they have
         completed on Converge and how available they say they are. People already on your team, people you've invited
         and administrators are never suggested.
+      </p>
+      <p>
+        How much fit counts against track record depends on the kind of project. Every project type you can choose
+        belongs to one of four kinds:
+      </p>
+      <ul className="weights">
+        {KINDS.map((k) => (
+          <li key={k} data-chapter={k}>
+            <b>{pct(MATCHING.alpha[k])}%</b>
+            fit for {KIND_LABEL[k].toLowerCase()}, {100 - pct(MATCHING.alpha[k])}% track record
+          </li>
+        ))}
+      </ul>
+      <p>
+        Fit itself is {pct(MATCHING.capability.semantic)}% how close a resume is to the project description,{" "}
+        {pct(MATCHING.capability.skills)}% the required skills they list, and {pct(MATCHING.capability.experience)}%
+        experience suited to the kind. Track record is {pct(MATCHING.trust.rating)}% ratings from past teammates and{" "}
+        {pct(MATCHING.trust.reliability)}% finished projects.
       </p>
       <p>Suggestions are a starting point. Look at the profile, check the skills listed, then decide.</p>
 
@@ -47,16 +97,15 @@ export function HelpPage() {
         Use <em>Send feedback</em> in the account menu. It opens a GitHub issue you can review before submitting.
         Please don't include anyone's personal data.
       </p>
-    </article>
+    </ReadPage>
   );
 }
 
 export function GuidelinesPage() {
   usePageMeta("Community guidelines");
   return (
-    <article className="prose-page">
-      <h1>Community guidelines</h1>
-      <p>Converge works when people can trust each other. By using it you agree to:</p>
+    <ReadPage chapter="open_source" title="Community guidelines" lead="Converge works when people can trust each other.">
+      <p>By using Converge you agree to:</p>
       <ul>
         <li>
           <strong>Be honest.</strong> List skills you actually have, and describe projects as they really are.
@@ -81,17 +130,14 @@ export function GuidelinesPage() {
         Accounts that break these guidelines can be suspended. To report a problem, contact your campus administrators
         or use <em>Send feedback</em>.
       </p>
-    </article>
+    </ReadPage>
   );
 }
 
 export function PrivacyPage() {
   usePageMeta("Privacy notice");
   return (
-    <article className="prose-page">
-      <h1>Privacy notice</h1>
-      <p className="form-hint">Last updated: October 2026</p>
-
+    <ReadPage chapter="startup" title="Privacy notice" lead="What Converge keeps about you, who sees it, and how to take it back. Last updated October 2026.">
       <h2>What we collect</h2>
       <ul>
         <li>
@@ -155,24 +201,20 @@ export function PrivacyPage() {
 
       <h2>Contact</h2>
       <p>Questions or requests: contact your campus Converge administrators.</p>
-    </article>
+    </ReadPage>
   );
 }
 
+/** Inside the app: one red field, one line, and the way back. */
 export function NotFoundPage() {
   usePageMeta("Page not found");
   return (
-    <div className="page-container">
-      <div className="empty-state">
-        <span className="not-found-code" aria-hidden="true">
-          404
-        </span>
-        <h1 className="empty-state-title">This page doesn't exist</h1>
-        <p>The link may be broken, or the page may have been removed.</p>
-        <Link to="/" className="btn btn-primary">
-          Go home
-        </Link>
-      </div>
-    </div>
+    <section className="poster chapter lost" data-chapter="hackathon" style={{ "--header-h": "0px" } as CSSProperties}>
+      <h1>This page doesn't exist.</h1>
+      <p>The link may be broken, or the page may have been removed.</p>
+      <Link to="/" className="poster-btn">
+        Go home
+      </Link>
+    </section>
   );
 }

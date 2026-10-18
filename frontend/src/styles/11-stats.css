@@ -1,93 +1,55 @@
 /* ================================================================== */
-/*  11. STAT CARDS                                                    */
+/*  11. STAT TILES                                                    */
 /* ================================================================== */
+/* Number-led tiles: the figure is the thing, set large; no icon chips. */
 
 .stats-grid {
   display: grid;
-  /* auto-fit + minmax lets the browser decide the column count from the
-     available width — no per-breakpoint media queries needed. */
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 0.9rem;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.5rem;
   margin-bottom: 1.75rem;
 }
 
 .stat-card {
   position: relative;
   background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  padding: 1.15rem;
+  padding: 1.1rem 1.15rem 1rem;
   display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  box-shadow: var(--shadow-sm);
-  overflow: hidden;
-  transition: border-color var(--transition-base), box-shadow var(--transition-base),
-    transform var(--transition-base);
+  align-items: flex-end;
+  min-height: 116px;
+  transition: background-color var(--t-hover) ease, color var(--t-hover) ease,
+    transform var(--t-press) var(--ease-out);
 }
 
-.stat-card:hover {
-  border-color: var(--border-default);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
-}
-
-/* Clickable stat cards get the accent treatment on hover so they are
-   distinguishable from the static ones.
-   The clickable variant is a real <button> (so it is keyboard-reachable and
-   activates on Enter/Space for free), which means the browser's default
-   button styling has to be reset back to card styling. */
 .stat-card-clickable {
   cursor: pointer;
   width: 100%;
   font: inherit;
   color: inherit;
   text-align: left;
+  text-decoration: none;
 }
 
-.stat-card-clickable:hover {
-  border-color: var(--accent-border);
+@media (hover: hover) and (pointer: fine) {
+  .stat-card-clickable:hover {
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  .stat-card-clickable:hover .stat-content h4,
+  .stat-card-clickable:hover .stat-content p {
+    color: inherit;
+  }
+}
+
+.stat-card-clickable:active {
+  transform: scale(0.98);
 }
 
 .stat-card-clickable:focus-visible {
-  outline: none;
-  border-color: var(--accent);
-  box-shadow: var(--ring), var(--shadow-md);
-}
-
-.stat-icon {
-  width: 42px;
-  height: 42px;
-  border-radius: var(--radius-md);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.stat-icon svg {
-  width: 21px;
-  height: 21px;
-}
-
-.stat-icon.accent {
-  background: var(--accent-bg);
-  color: var(--accent);
-}
-
-.stat-icon.success {
-  background: var(--success-bg);
-  color: var(--success);
-}
-
-.stat-icon.warning {
-  background: var(--warning-bg);
-  color: var(--warning);
-}
-
-.stat-icon.info {
-  background: var(--info-bg);
-  color: var(--info);
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-offset);
 }
 
 .stat-content {
@@ -95,19 +57,17 @@
 }
 
 .stat-content h4 {
-  font-size: var(--fs-2xl);
-  font-weight: 700;
-  line-height: 1.15;
+  font-size: clamp(2.25rem, 1.6rem + 1.6vw, 3.25rem);
+  font-weight: 900;
+  line-height: 0.95;
   letter-spacing: var(--tracking-tighter);
   color: var(--text-primary);
-  /* Tabular figures keep the four stat cards optically aligned even when
-     their values have different digit widths. */
   font-variant-numeric: tabular-nums;
 }
 
 .stat-content p {
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
   font-weight: 500;
-  margin-top: 0.1rem;
+  margin-top: 0.45rem;
 }

@@ -14,13 +14,13 @@
   font-family: var(--font-sans);
   letter-spacing: var(--tracking-tight);
   cursor: pointer;
-  border: 1px solid transparent;
+  border: 0;
   white-space: nowrap;
   /* user-select: none stops a double-click on a button selecting its
      label text, which looks like a glitch. */
   user-select: none;
   transition: background var(--transition-fast), border-color var(--transition-fast),
-    box-shadow var(--transition-fast), transform var(--transition-fast),
+    transform var(--transition-fast),
     color var(--transition-fast);
 }
 
@@ -30,7 +30,6 @@
   /* Suppress the hover lift on disabled buttons — a control that moves
      but does nothing is a broken affordance. */
   transform: none !important;
-  box-shadow: none !important;
 }
 
 .btn svg {
@@ -41,43 +40,30 @@
 
 /* ---- primary ---- */
 .btn-primary {
-  background: var(--gradient-primary);
+  background: var(--accent);
   color: var(--text-on-accent);
-  box-shadow: var(--shadow-sm);
 }
 
-.btn-primary:hover:not(:disabled) {
-  box-shadow: var(--shadow-md), var(--shadow-glow);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover:not(:disabled) {
+    background: var(--accent-strong);
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--ink);
+    color: var(--bg);
+  }
 }
 
-/* :active fires while the mouse button is held down. Returning the
-   element to its resting position makes the button feel physically
-   pressed — a small detail that does a lot for perceived quality.
-   The old stylesheet had no :active state at all. */
-.btn-primary:active:not(:disabled) {
-  transform: translateY(0);
-  box-shadow: var(--shadow-xs);
+/* Every button gives a little under the finger. */
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
-/* ---- secondary ---- */
+/* ---- secondary: a flat fill one step from the surface ---- */
 .btn-secondary {
-  background: var(--bg-card);
+  background: var(--surface-2);
   color: var(--text-primary);
-  border-color: var(--border-default);
-  box-shadow: var(--shadow-xs);
-}
-
-.btn-secondary:hover:not(:disabled) {
-  background: var(--bg-card-hover);
-  border-color: var(--border-hover);
-  box-shadow: var(--shadow-sm);
-  transform: translateY(-1px);
-}
-
-.btn-secondary:active:not(:disabled) {
-  transform: translateY(0);
-  box-shadow: none;
 }
 
 /* ---- ghost ---- */
@@ -95,26 +81,22 @@
 .btn-danger {
   background: var(--danger-bg);
   color: var(--danger-strong);
-  border-color: var(--danger-border);
 }
 
 .btn-danger:hover:not(:disabled) {
-  background: var(--danger);
-  border-color: var(--danger);
-  color: var(--text-on-accent);
+  background: var(--kind-hackathon);
+  color: #ffffff;
 }
 
 /* ---- success ---- */
 .btn-success {
   background: var(--success-bg);
   color: var(--success-strong);
-  border-color: var(--success-border);
 }
 
 .btn-success:hover:not(:disabled) {
-  background: var(--success);
-  border-color: var(--success);
-  color: var(--text-on-accent);
+  background: #157034;
+  color: #ffffff;
 }
 
 /* ---- sizes ---- */

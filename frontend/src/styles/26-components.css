@@ -100,14 +100,14 @@
   font-size: 1.75rem;
 }
 
-.avatar--indigo { background: var(--avatar-indigo); }
-.avatar--blue { background: var(--avatar-blue); }
-.avatar--teal { background: var(--avatar-teal); }
-.avatar--green { background: var(--avatar-green); }
-.avatar--amber { background: var(--avatar-amber); }
-.avatar--orange { background: var(--avatar-orange); }
-.avatar--rose { background: var(--avatar-rose); }
-.avatar--violet { background: var(--avatar-violet); }
+.avatar--indigo { background: #1d3a7a; }
+.avatar--blue { background: var(--kind-research); }
+.avatar--teal { background: var(--kind-open-source); }
+.avatar--green { background: #157034; }
+.avatar--amber { background: #8a5a00; }
+.avatar--orange { background: #b5400c; }
+.avatar--rose { background: var(--kind-hackathon); }
+.avatar--violet { background: #a3189a; }
 
 /* ---- status banners ---- */
 .status-banner {
@@ -116,7 +116,6 @@
   gap: 0.75rem;
   padding: 0.85rem 1rem;
   margin-bottom: 1.25rem;
-  border: 1px solid;
   border-radius: var(--radius-lg);
   font-size: var(--fs-base);
   color: var(--text-primary);
@@ -204,7 +203,6 @@
 .form-alert {
   padding: 0.7rem 0.9rem;
   margin-bottom: 1rem;
-  border: 1px solid var(--danger-border);
   border-radius: var(--radius-md);
   background: var(--danger-bg);
   color: var(--danger-strong);
@@ -254,9 +252,7 @@
   z-index: 2;
   padding: 2rem 1.5rem;
   background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-2xl);
-  box-shadow: var(--shadow-xl);
 }
 
 @media (min-width: 480px) {
@@ -284,8 +280,6 @@
 .auth-divider::after {
   content: "";
   flex: 1;
-  height: 1px;
-  background: var(--border-default);
 }
 
 .btn-microsoft {
@@ -512,7 +506,6 @@
   width: 1.6rem;
   height: 1.6rem;
   border-radius: 50%;
-  border: 1px solid var(--border-default);
   font-size: var(--fs-xs);
 }
 

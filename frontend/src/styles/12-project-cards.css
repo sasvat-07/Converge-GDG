@@ -17,14 +17,12 @@
 .project-card {
   position: relative;
   background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   padding: 1.15rem;
   display: flex;
   flex-direction: column;
   gap: 0.7rem;
   cursor: pointer;
-  box-shadow: var(--shadow-sm);
   /* Starts invisible and is faded in by the animation below, staggered
      per-card via an inline animation-delay from the page component.
      `both` fill-mode means the 0% frame applies before the delay elapses
@@ -40,7 +38,6 @@
 
 .project-card:hover {
   border-color: var(--accent-border);
-  box-shadow: var(--shadow-lg);
   transform: translateY(-3px);
 }
 
@@ -49,7 +46,8 @@
 .project-card:focus-visible {
   outline: none;
   border-color: var(--accent);
-  box-shadow: var(--ring), var(--shadow-md);
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-offset);
 }
 
 .project-card-header {
@@ -95,7 +93,6 @@
      much content sits above it. */
   margin-top: auto;
   padding-top: 0.75rem;
-  border-top: 1px solid var(--border-subtle);
 }
 
 .project-card-meta {

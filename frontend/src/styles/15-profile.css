@@ -4,7 +4,6 @@
 
 .profile-hero {
   background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-xl);
   display: flex;
   flex-direction: column;
@@ -12,34 +11,21 @@
   margin-bottom: 1.5rem;
   position: relative;
   overflow: hidden;
-  box-shadow: var(--shadow-sm);
 }
 
 .profile-hero-banner {
   width: 100%;
   height: 132px;
-  background: var(--gradient-primary);
+  /* A flat field in the member's kind of blue: the research colour. */
+  background: var(--kind-research);
   position: relative;
-}
-
-/* Diagonal stripe texture over the banner, so it is not a flat slab of
-   gradient. */
-.profile-hero-banner::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(135deg,
-      transparent,
-      transparent 20px,
-      rgba(255, 255, 255, 0.05) 20px,
-      rgba(255, 255, 255, 0.05) 40px);
 }
 
 .profile-avatar-lg {
   width: 96px;
   height: 96px;
   border-radius: var(--radius-full);
-  background: var(--gradient-primary);
+  background: var(--accent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -54,7 +40,6 @@
   /* The ring is the card colour, which reads as the avatar punching a
      hole through the banner. */
   border: 4px solid var(--bg-card);
-  box-shadow: var(--shadow-md);
 }
 
 .profile-info {
@@ -97,7 +82,6 @@
   background: var(--bg-elevated);
   padding: 0.35rem 0.8rem;
   border-radius: var(--radius-full);
-  border: 1px solid var(--border-subtle);
 }
 
 .profile-meta-item svg {
@@ -118,11 +102,9 @@
 /* ---- profile / detail sections ---- */
 .profile-section {
   background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   padding: 1.4rem;
   margin-bottom: 1rem;
-  box-shadow: var(--shadow-sm);
 }
 
 .profile-section h3 {
@@ -165,11 +147,9 @@
 
 .profile-subsection-label {
   display: block;
-  font-size: var(--fs-2xs);
-  font-weight: 700;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-wide);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-secondary);
   margin-bottom: 0.4rem;
 }
 
@@ -177,7 +157,6 @@
 .inset-panel {
   padding: 0.8rem;
   background: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
 }
 

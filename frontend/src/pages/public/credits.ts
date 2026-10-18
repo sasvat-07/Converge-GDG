@@ -1,0 +1,7 @@
+/** Generated from public/landing/credits.json: every found picture on the public pages, with its credit. */
+export const IMAGE_CREDITS = [
+  {"file": "/landing/hackathon-night.webp", "title": "Junction 2015", "creator": "Vmuru", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "page": "https://commons.wikimedia.org/wiki/File:Junction_2015.jpg", "via": "Wikimedia Commons"},
+  {"file": "/landing/research-whiteboard.webp", "title": "NCTR Intern Claire Boyle (15558843862)", "creator": "The U.S. Food and Drug Administration", "license": "public domain", "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/", "page": "https://commons.wikimedia.org/wiki/File:NCTR_Intern_Claire_Boyle_(15558843862).jpg", "via": "Wikimedia Commons"},
+  {"file": "/landing/open-source-sprint.webp", "title": "Hackathon participants 20221112-3", "creator": "Ciell", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "page": "https://commons.wikimedia.org/wiki/File:Hackathon_participants_20221112-3.jpg", "via": "Wikimedia Commons"},
+  {"file": "/landing/startup-pitch.webp", "title": "Nick Barua at Rwanda Startup Company Pitch Event in KOBE", "creator": "AN kabushiki", "license": "CC BY-SA 3.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0", "page": "https://commons.wikimedia.org/wiki/File:Nick_Barua_at_Rwanda_Startup_Company_Pitch_Event_in_KOBE.jpg", "via": "Wikimedia Commons"},
+] as const;

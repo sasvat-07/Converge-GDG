@@ -33,3 +33,18 @@ def test_match_response_matches_the_contract(client, contract):
 	client.post("/api/project/embed/", project_payload(1), format="json")
 	response = client.post("/api/project/match/1/?top=5", {}, format="json")
 	assert errors(contract("ml/match.response.schema.json"), response.json()) == []
+
+
+def test_scoring_weights_match_the_published_contract():
+	"""The landing page explains matching with these numbers; they must be the matcher's own."""
+	import json
+	from pathlib import Path
+
+	from external import match_users_to_projects as m
+
+	weights = json.loads((Path(__file__).resolve().parents[2] / "contracts" / "matching-weights.json").read_text())
+	assert m.PROJECT_TYPE_ALPHA == weights["alpha"]
+	assert m.C_WEIGHTS == weights["capability"]
+	assert m.T_WEIGHTS == weights["trust"]
+	assert m.SEMANTIC_THRESHOLDS["meaningful"][0] == weights["semanticGate"]
+	assert m.PROJECT_TYPE_EXPERIENCE == weights["experiencePreference"]

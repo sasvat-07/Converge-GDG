@@ -1,0 +1,13 @@
+{
+  "$comment": "The matcher's weights. converge/external/match_users_to_projects.py must equal this (tests/test_contracts.py), and the web app's landing page reads it to explain matching.",
+  "alpha": { "hackathon": 0.65, "research": 0.7, "startup": 0.65, "open_source": 0.6 },
+  "capability": { "semantic": 0.45, "skills": 0.35, "experience": 0.2 },
+  "trust": { "rating": 0.55, "reliability": 0.45 },
+  "semanticGate": 0.35,
+  "experiencePreference": {
+    "hackathon": ["beginner", "intermediate"],
+    "research": ["intermediate", "advanced"],
+    "startup": ["intermediate", "advanced"],
+    "open_source": ["beginner", "intermediate"]
+  }
+}

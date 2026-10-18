@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { UserPlus } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { z } from "zod";
 import { authApi } from "../../api/endpoints";
 import { errorMessage } from "../../api/http";
@@ -40,6 +40,7 @@ export function RegisterPage() {
   usePageMeta("Create your account");
   const { signIn } = useSession();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const config = useAuthConfig();
   const { data: taxonomy } = useTaxonomy();
   const [formError, setFormError] = useState<string | null>(null);
@@ -50,7 +51,8 @@ export function RegisterPage() {
     formState: { errors, isSubmitting },
   } = useForm<RegisterForm>({
     resolver: zodResolver(schema),
-    defaultValues: { availability: "MEDIUM" },
+    // The landing page's "Sign me up as …" sentence passes the address along.
+    defaultValues: { availability: "MEDIUM", email: searchParams.get("email") ?? "" },
   });
 
   const done = (response: AuthResponse) => {
@@ -81,9 +83,9 @@ export function RegisterPage() {
   });
 
   return (
-    <AuthLayout background="/register-bg.webp" wide>
+    <AuthLayout alternative={{ to: "/login", label: "Sign in" }} chapter="hackathon" statement={["Bring your", "resume."]} wide>
       <h1>Join Converge</h1>
-      <p className="subtitle">Create your profile and start finding collaborators.</p>
+      <p className="subtitle">Create your account. Next, upload your resume and we'll read your skills from it.</p>
 
       {formError && (
         <div className="form-alert" role="alert">

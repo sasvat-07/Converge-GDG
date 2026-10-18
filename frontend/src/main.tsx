@@ -1,4 +1,4 @@
-import "@fontsource-variable/inter";
+import "@fontsource-variable/epilogue";
 import "./styles/index.css";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -10,6 +10,9 @@ import { SessionProvider } from "./auth/SessionProvider";
 import { PreferencesProvider } from "./context/PreferencesProvider";
 import { ToastProvider } from "./context/ToastProvider";
 import { router } from "./router";
+
+// Entrance animations only hide content once script is running (styles/28-public.css).
+document.documentElement.classList.add("js");
 
 const queryClient = new QueryClient({
   defaultOptions: {

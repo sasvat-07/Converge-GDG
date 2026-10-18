@@ -9,17 +9,16 @@
 }
 
 .form-label {
-  font-size: var(--fs-xs);
+  font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--text-secondary);
-  letter-spacing: var(--tracking-wide);
 }
 
 .form-input,
 .form-textarea,
 .form-select {
   background: var(--bg-input);
-  border: 1px solid var(--border-default);
+  border: 1px solid var(--border-default); /* taste-skill-ignore: form field */
   border-radius: var(--radius-md);
   padding: 0.6rem 0.85rem;
   color: var(--text-primary);
@@ -45,7 +44,8 @@
      equivalent — it is a replacement, never a removal. */
   outline: none;
   border-color: var(--accent);
-  box-shadow: var(--ring);
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-offset);
 }
 
 .form-input::placeholder,

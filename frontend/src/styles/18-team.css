@@ -15,7 +15,6 @@
   padding: 0.6rem 0.7rem;
   border-radius: var(--radius-md);
   background: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
   transition: background var(--transition-fast), border-color var(--transition-fast);
 }
 

@@ -1,5 +1,5 @@
 /// <reference types="vitest/config" />
-import { defineConfig, loadEnv } from "vite";
+import { defineConfig, loadEnv, searchForWorkspaceRoot } from "vite";
 import react from "@vitejs/plugin-react";
 import { readFileSync } from "node:fs";
 
@@ -24,6 +24,8 @@ export default defineConfig(({ mode, command }) => {
       "import.meta.env.VITE_APP_VERSION": JSON.stringify(pkg.version),
     },
     server: {
+      // The landing page reads the matcher's weights from the shared contracts folder.
+      fs: { allow: [searchForWorkspaceRoot(process.cwd()), "../contracts"] },
       // In development the app calls same-origin /api and /auth; Vite forwards them to the API.
       proxy: {
         "/auth": { target: "http://127.0.0.1:8080", changeOrigin: true },

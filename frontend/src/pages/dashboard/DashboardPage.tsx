@@ -1,4 +1,4 @@
-import { ArrowRight, Bell, CheckCircle2, Compass, FolderGit2, Plus, Rocket } from "lucide-react";
+import { ArrowRight, Compass, FolderGit2, Plus } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useIncoming, useMyProjects, useRequestSummary } from "../../api/queries";
 import { useMe } from "../../auth/session";
@@ -27,10 +27,10 @@ export function DashboardPage() {
   const firstName = me.profile.name?.split(" ")[0];
 
   const stats = [
-    { icon: FolderGit2, tone: "accent", value: all.data?.totalElements, label: "Your projects", to: "/projects/mine" },
-    { icon: Rocket, tone: "success", value: active.data?.totalElements, label: "Active", to: "/projects/mine?status=ACTIVE" },
-    { icon: CheckCircle2, tone: "info", value: completed.data?.totalElements, label: "Completed", to: "/projects/mine?status=COMPLETED" },
-    { icon: Bell, tone: "warning", value: summary.data?.total, label: "Waiting for you", to: "/notifications" },
+    { value: all.data?.totalElements, label: "Your projects", to: "/projects/mine" },
+    { value: active.data?.totalElements, label: "Active", to: "/projects/mine?status=ACTIVE" },
+    { value: completed.data?.totalElements, label: "Completed", to: "/projects/mine?status=COMPLETED" },
+    { value: summary.data?.total, label: "Waiting for you", to: "/notifications" },
   ] as const;
 
   return (
@@ -55,11 +55,8 @@ export function DashboardPage() {
       <OnboardingChecklist me={me} />
 
       <div className="stats-grid">
-        {stats.map(({ icon: Icon, tone, value, label, to }) => (
+        {stats.map(({ value, label, to }) => (
           <Link key={label} to={to} className="stat-card stat-card-clickable">
-            <div className={`stat-icon ${tone}`} aria-hidden="true">
-              <Icon />
-            </div>
             <div className="stat-content">
               <h4>{value ?? "–"}</h4>
               <p>{label}</p>

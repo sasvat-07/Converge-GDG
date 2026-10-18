@@ -35,14 +35,12 @@
    Shown instead of a bare spinner while a list loads. Because the
    placeholder has the same shape as the real card, nothing shifts when
    the data lands — the page feels faster even though it is not.
-   The .skeleton shimmer itself lives in index.css.
+   The .skeleton itself lives in base.css.
 */
 .skeleton-card {
   background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   padding: 1.15rem;
-  box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -56,10 +54,8 @@
 
 .skeleton-stat {
   background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   padding: 1.15rem;
-  box-shadow: var(--shadow-sm);
   display: flex;
   align-items: center;
   gap: 0.9rem;
