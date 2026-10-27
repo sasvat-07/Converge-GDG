@@ -6,7 +6,6 @@
 [![API](https://github.com/sasvat007/Converge-GDG/actions/workflows/api.yml/badge.svg)](https://github.com/sasvat007/Converge-GDG/actions/workflows/api.yml)
 [![Matching service](https://github.com/sasvat007/Converge-GDG/actions/workflows/ml.yml/badge.svg)](https://github.com/sasvat007/Converge-GDG/actions/workflows/ml.yml)
 [![End-to-end](https://github.com/sasvat007/Converge-GDG/actions/workflows/e2e.yml/badge.svg)](https://github.com/sasvat007/Converge-GDG/actions/workflows/e2e.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 ![Converge dashboard](docs/design/screenshot-dashboard.png)
 
