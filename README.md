@@ -143,7 +143,3 @@ Please do not open public issues for security vulnerabilities. Follow the privat
 ## Contributing
 
 Contributions are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md) for setup, branch, test, and review expectations, and follow the [Code of Conduct](CODE_OF_CONDUCT.md) in all project spaces.
-
-## License
-
-Distributed under the [MIT License](LICENSE).
