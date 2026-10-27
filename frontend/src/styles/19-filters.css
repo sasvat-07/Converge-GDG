@@ -1,0 +1,103 @@
+/* ================================================================== */
+/*  19. SEARCH + FILTERS + TABS                                       */
+/* ================================================================== */
+
+.search-bar {
+  position: relative;
+  margin-bottom: 1rem;
+}
+
+.search-bar svg {
+  position: absolute;
+  left: 0.9rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 17px;
+  height: 17px;
+  color: var(--text-muted);
+  pointer-events: none;
+  transition: color var(--transition-fast);
+}
+
+.search-bar:focus-within svg {
+  color: var(--accent);
+}
+
+.search-bar input {
+  width: 100%;
+  /* Left padding clears the icon. */
+  padding: 0.7rem 0.9rem 0.7rem 2.6rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-default); /* taste-skill-ignore: form field */
+  border-radius: var(--radius-lg);
+  color: var(--text-primary);
+  font-size: var(--fs-base);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.search-bar input:hover:not(:focus) {
+  border-color: var(--border-hover);
+}
+
+.search-bar input:focus {
+  outline: none;
+  border-color: var(--accent);
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-offset);
+}
+
+.search-bar input::placeholder {
+  color: var(--text-muted);
+}
+
+/* ---- tabs ---- */
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: 1.5rem;
+  /* Let a long row of tabs scroll sideways instead of wrapping into an
+     awkward second row. */
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tab {
+  padding: 0.7rem 1rem;
+  font-size: var(--fs-base);
+  font-weight: 550;
+  color: var(--text-muted);
+  cursor: pointer;
+  border: none;
+  background: none;
+  position: relative;
+  white-space: nowrap;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  transition: color var(--transition-fast), background var(--transition-fast);
+}
+
+.tab:hover:not(.active) {
+  color: var(--text-secondary);
+  background: var(--bg-card-hover);
+}
+
+.tab.active {
+  color: var(--accent-contrast);
+  font-weight: 650;
+}
+
+/* The underline indicator. bottom: -1px makes it sit ON the container's
+   1px border rather than above it. */
+.tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0.5rem;
+  right: 0.5rem;
+  height: 2px;
+  background: var(--accent);
+  border-radius: var(--radius-full);
+}

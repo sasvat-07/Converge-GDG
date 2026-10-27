@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://converge.dev/contracts/ml/resume-upsert.request.json",
+  "title": "Resume upsert (API → ML)",
+  "type": "object",
+  "required": ["resume_id", "resume_json"],
+  "properties": {
+    "resume_id": { "type": "integer", "minimum": 1, "description": "Profile id in the Spring API" },
+    "user_id": { "type": "integer", "minimum": 1, "description": "Account id in the Spring API" },
+    "resume_json": {
+      "type": "object",
+      "required": ["profile", "reputation_signals"],
+      "properties": {
+        "profile": {
+          "type": "object",
+          "required": ["availability"],
+          "properties": {
+            "name": { "type": "string" },
+            "year": { "type": "string" },
+            "department": { "type": "string" },
+            "institution": { "type": "string" },
+            "availability": { "enum": ["low", "medium", "high"] }
+          }
+        },
+        "skills": {
+          "type": "object",
+          "properties": {
+            "programming_languages": { "$ref": "#/$defs/tags" },
+            "frameworks_libraries": { "$ref": "#/$defs/tags" },
+            "tools_platforms": { "$ref": "#/$defs/tags" },
+            "core_cs_concepts": { "$ref": "#/$defs/tags" },
+            "domain_skills": { "$ref": "#/$defs/tags" }
+          },
+          "additionalProperties": false
+        },
+        "experience_level": {
+          "type": "object",
+          "properties": {
+            "overall": { "enum": ["beginner", "intermediate", "advanced"] },
+            "by_domain": { "type": "object", "additionalProperties": { "enum": ["beginner", "intermediate", "advanced"] } }
+          }
+        },
+        "projects": { "type": "array", "items": { "type": "object" } },
+        "interests": { "type": "object" },
+        "open_source": { "type": "object" },
+        "achievements": { "type": "object" },
+        "reputation_signals": {
+          "type": "object",
+          "description": "Computed from platform history by the API, never taken from the resume.",
+          "required": ["completed_projects", "dropped_projects"],
+          "properties": {
+            "completed_projects": { "type": "integer", "minimum": 0 },
+            "dropped_projects": { "type": "integer", "minimum": 0 }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "tags": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+  }
+}

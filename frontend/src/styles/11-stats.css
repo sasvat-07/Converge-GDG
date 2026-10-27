@@ -1,0 +1,73 @@
+/* ================================================================== */
+/*  11. STAT TILES                                                    */
+/* ================================================================== */
+/* Number-led tiles: the figure is the thing, set large; no icon chips. */
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 1.75rem;
+}
+
+.stat-card {
+  position: relative;
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  padding: 1.1rem 1.15rem 1rem;
+  display: flex;
+  align-items: flex-end;
+  min-height: 116px;
+  transition: background-color var(--t-hover) ease, color var(--t-hover) ease,
+    transform var(--t-press) var(--ease-out);
+}
+
+.stat-card-clickable {
+  cursor: pointer;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .stat-card-clickable:hover {
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  .stat-card-clickable:hover .stat-content h4,
+  .stat-card-clickable:hover .stat-content p {
+    color: inherit;
+  }
+}
+
+.stat-card-clickable:active {
+  transform: scale(0.98);
+}
+
+.stat-card-clickable:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-offset);
+}
+
+.stat-content {
+  min-width: 0;
+}
+
+.stat-content h4 {
+  font-size: clamp(2.25rem, 1.6rem + 1.6vw, 3.25rem);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: var(--tracking-tighter);
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-content p {
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  font-weight: 500;
+  margin-top: 0.45rem;
+}

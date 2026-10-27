@@ -1,0 +1,112 @@
+/* ================================================================== */
+/*  6. BADGES + TAGS                                                  */
+/* ================================================================== */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+/* A project's kind, in its poster colour (tokens.css). */
+.badge-kind--hackathon { background: var(--kind-hackathon); color: var(--kind-hackathon-ink); }
+.badge-kind--research { background: var(--kind-research); color: var(--kind-research-ink); }
+.badge-kind--startup { background: var(--kind-startup); color: var(--kind-startup-ink); }
+.badge-kind--open_source { background: var(--kind-open-source); color: var(--kind-open-source-ink); }
+
+/* Each badge pairs a tinted background with the *-strong text colour.
+   The strong variants exist precisely for this: badge text is small, so
+   it needs more contrast than the base colour provides. */
+.badge-accent {
+  background: var(--accent-bg);
+  color: var(--accent-contrast);
+  border-color: var(--accent-border);
+}
+
+.badge-success {
+  background: var(--success-bg);
+  color: var(--success-strong);
+  border-color: var(--success-border);
+}
+
+.badge-warning {
+  background: var(--warning-bg);
+  color: var(--warning-strong);
+  border-color: var(--warning-border);
+}
+
+.badge-danger {
+  background: var(--danger-bg);
+  color: var(--danger-strong);
+  border-color: var(--danger-border);
+}
+
+.badge-info {
+  background: var(--info-bg);
+  color: var(--info-strong);
+  border-color: var(--info-border);
+}
+
+/* This one was previously `background: rgba(255,255,255,0.06)` — a
+   near-transparent WHITE tint left over from an earlier dark theme,
+   which rendered as invisible-on-white. It is used for every COMPLETED
+   project badge, so those badges effectively had no background at all. */
+.badge-neutral {
+  background: var(--neutral-bg);
+  color: var(--text-secondary);
+  border-color: var(--neutral-border);
+}
+
+/* ---- tag chips ---- */
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-2xs);
+  font-weight: 550;
+  line-height: 1.5;
+  background: var(--accent-bg);
+  color: var(--accent-contrast);
+  /* Was a hardcoded indigo rgba(99,102,241,…) while the accent was blue,
+     so tag borders never matched their own fill. */
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Colour variants for tags. These replace per-page inline styles that set
+   a tinted background and a hardcoded rgba() border — borders which, in
+   the case of the "preferred technologies" tags, were an indigo that
+   matched neither the fill nor the app accent. */
+.tag-info {
+  background: var(--info-bg);
+  color: var(--info-strong);
+  border-color: var(--info-border);
+}
+
+.tag-warning {
+  background: var(--warning-bg);
+  color: var(--warning-strong);
+  border-color: var(--warning-border);
+}
+
+.tag-success {
+  background: var(--success-bg);
+  color: var(--success-strong);
+  border-color: var(--success-border);
+}

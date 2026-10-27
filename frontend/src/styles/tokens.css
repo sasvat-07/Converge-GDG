@@ -1,0 +1,245 @@
+/* ================================================================== */
+/*  Converge: design tokens                                           */
+/* ================================================================== */
+/*
+   The palette is "charcoal and primaries" (docs/adr/0008). Four poster
+   colours mean the four kinds of project the matcher is tuned for, on the
+   public pages and in the app alike:
+
+     red     hackathon        blue    research
+     yellow  startup          teal    open source (also the action colour)
+
+   House rules (docs/frontend/GUIDE.md → Visual language): surfaces are told
+   apart by a tone step, never by a 1px line or a resting shadow; no
+   gradients, glass or glows; one accent, used for the action.
+
+   Three theme states, resolved in this order:
+     1. :root                          → light
+     2. prefers-color-scheme: dark     → the OS is dark and the user has not chosen
+     3. [data-theme="dark"|"light"]    → an explicit choice, which always wins
+   Only token values change between themes.
+   ================================================================== */
+
+:root {
+  /* ---- the four kinds (identical in both themes) ------------------- */
+  --kind-hackathon: #d71e1e;
+  --kind-hackathon-ink: #ffffff;
+  --kind-research: #1e4bd7;
+  --kind-research-ink: #ffffff;
+  --kind-startup: #ffe927;
+  --kind-startup-ink: #111111;
+  --kind-open-source: #0c7866;
+  --kind-open-source-ink: #ffffff;
+
+  /* public pages: charcoal ground, always (the posters need it) */
+  --poster-bg: #191919;
+  --poster-surface: #242424;
+  --poster-ink: #ffffff;
+  --poster-muted: #b3b3b3;
+
+  /* ---- roles ---------------------------------------------------------- */
+  --bg: #efefec;            /* ground */
+  --surface: #fafaf8;       /* one tone step: panels, cards */
+  --surface-2: #e4e4e0;     /* inset wells, tracks, hover */
+  --ink: #191919;
+  --ink-2: #3a3a3a;         /* secondary running text */
+  --muted: #5c5c5c;         /* notes only; 5.9:1 on --bg */
+  --accent: #0c7866;
+  --accent-strong: #095e50;
+  --accent-ink: #ffffff;
+  --accent-text: #08594c;   /* accent as text on light grounds */
+  --accent-tint: #d5ebe6;
+  --sidebar-bg: #191919;
+
+  /* ---- legacy names, mapped onto the roles ---------------------------- */
+  --bg-primary: var(--bg);
+  --bg-secondary: var(--bg);
+  --bg-card: var(--surface);
+  --bg-card-hover: #ffffff;
+  --bg-hover: var(--surface-2);
+  --bg-elevated: var(--surface-2);
+  --bg-raised: var(--surface);
+  --bg-input: var(--surface);
+
+  /* Lines are allowed on form fields and real tables only. */
+  --border-subtle: transparent;
+  --border-default: #b9b9b4;
+  --border-hover: #8c8c87;
+
+  --text-primary: var(--ink);
+  --text-secondary: var(--ink-2);
+  --text-muted: var(--muted);
+  --text-on-accent: var(--accent-ink);
+
+  --accent-light: var(--accent);
+  --accent-dark: var(--accent-strong);
+  --accent-contrast: var(--accent-text);
+  --accent-bg: var(--accent-tint);
+  --accent-border: transparent;
+
+  /* ---- states: flat tints, strong ink for text ------------------------ */
+  --success: #157034;
+  --success-strong: #125f2c;
+  --success-bg: #d9ecdf;
+  --success-border: transparent;
+
+  --warning: #9a5b00;
+  --warning-strong: #7d4a00;
+  --warning-bg: #fbecc8;
+  --warning-border: transparent;
+
+  --danger: #b81919;
+  --danger-strong: #9c1414;
+  --danger-bg: #f7dada;
+  --danger-border: transparent;
+
+  --info: #1e4bd7;
+  --info-strong: #1a40b8;
+  --info-bg: #dce4fa;
+  --info-border: transparent;
+
+  --neutral-bg: var(--surface-2);
+  --neutral-border: transparent;
+
+  /* ---- type: Epilogue, one family ------------------------------------- */
+  --font-sans: 'Epilogue Variable', 'Epilogue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* app scale; nothing under 13px */
+  --fs-2xs: 0.8125rem;
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.875rem;
+  --fs-base: 0.9375rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.375rem;
+  --fs-2xl: 1.75rem;
+  --fs-3xl: 2.375rem;
+
+  /* public scale: five steps (direction sheet) */
+  --step-small: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
+  --step-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --step-lead: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
+  --step-head: clamp(2.5rem, 1.2rem + 5vw, 5.5rem);
+  --step-display: clamp(6.875rem, 14vw, 13.75rem);
+
+  --tracking-tight: -0.02em;
+  --tracking-tighter: -0.04em;
+  --tracking-wide: 0;
+  --tracking-wider: 0;
+
+  /* One shape everywhere: square corners, small radius for controls only. */
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 2px;
+  --radius-2xl: 2px;
+  --radius-full: 9999px;
+
+  /* The one shadow: for things that really float (menus, dialogs, toasts). */
+  --shadow-overlay: 0 18px 48px -12px rgba(0, 0, 0, 0.35), 0 4px 12px -4px rgba(0, 0, 0, 0.2);
+
+  /* Focus is an outline, never a glow. */
+  --focus-outline: 2px solid var(--accent);
+  --focus-offset: 2px;
+
+  /* ---- motion (references/motion.md) ---------------------------------- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-soft: cubic-bezier(0.33, 1, 0.68, 1);
+  --ease-spring: var(--ease-out);
+  --t-press: 140ms;
+  --t-hover: 180ms;
+  --t-ui: 240ms;
+  --t-reveal: 800ms;
+  --transition-fast: var(--t-press) var(--ease-out);
+  --transition-base: var(--t-ui) var(--ease-out);
+  --transition-slow: 380ms var(--ease-out);
+
+  /* ---- layout ---------------------------------------------------------- */
+  --sidebar-width: 264px;
+  --sidebar-width-collapsed: 72px;
+  --header-height: 60px;
+  --content-max: 1240px;
+  --margin: clamp(1rem, 2.2vw, 2rem);
+  --gutter: clamp(0.75rem, 1.4vw, 1.5rem);
+
+
+  font-family: var(--font-sans);
+  line-height: 1.55;
+  font-weight: 400;
+  color: var(--ink);
+  background-color: var(--bg);
+  color-scheme: light;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Dark: the poster charcoal becomes the app's ground. Defined once as a mixin-like
+   block and applied by both the OS preference and the explicit choice. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #191919;
+    --surface: #242424;
+    --surface-2: #2f2f2f;
+    --ink: #f4f4f2;
+    --ink-2: #d6d6d3;
+    --muted: #a8a8a4;
+    --accent: #0c7866;
+    --accent-strong: #0e8a75;
+    --accent-ink: #ffffff;
+    --accent-text: #4cc3ab;
+    --accent-tint: #173b35;
+  --sidebar-bg: #111111;
+    --bg-card-hover: #2a2a2a;
+    --border-default: #5a5a57;
+    --border-hover: #7d7d79;
+    --success: #4ade80;
+    --success-strong: #6ee79a;
+    --success-bg: #183524;
+    --warning: #f5c04a;
+    --warning-strong: #f8d06f;
+    --warning-bg: #3d3115;
+    --danger: #ff6b6b;
+    --danger-strong: #ff8a8a;
+    --danger-bg: #431c1c;
+    --info: #8aa6ff;
+    --info-strong: #a9beff;
+    --info-bg: #1d2747;
+    --shadow-overlay: 0 18px 48px -12px rgba(0, 0, 0, 0.7), 0 4px 12px -4px rgba(0, 0, 0, 0.5);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #191919;
+  --surface: #242424;
+  --surface-2: #2f2f2f;
+  --ink: #f4f4f2;
+  --ink-2: #d6d6d3;
+  --muted: #a8a8a4;
+  --accent: #0c7866;
+  --accent-strong: #0e8a75;
+  --accent-ink: #ffffff;
+  --accent-text: #4cc3ab;
+  --accent-tint: #173b35;
+  --sidebar-bg: #111111;
+  --bg-card-hover: #2a2a2a;
+  --border-default: #5a5a57;
+  --border-hover: #7d7d79;
+  --success: #4ade80;
+  --success-strong: #6ee79a;
+  --success-bg: #183524;
+  --warning: #f5c04a;
+  --warning-strong: #f8d06f;
+  --warning-bg: #3d3115;
+  --danger: #ff6b6b;
+  --danger-strong: #ff8a8a;
+  --danger-bg: #431c1c;
+  --info: #8aa6ff;
+  --info-strong: #a9beff;
+  --info-bg: #1d2747;
+  --shadow-overlay: 0 18px 48px -12px rgba(0, 0, 0, 0.7), 0 4px 12px -4px rgba(0, 0, 0, 0.5);
+}

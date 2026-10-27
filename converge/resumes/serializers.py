@@ -1,4 +1,5 @@
 from rest_framework import serializers
+
 from .models import ResumeEmbedding, ResumeJSON
 
 
@@ -6,13 +7,14 @@ class ResumeEmbeddingSerializer(serializers.ModelSerializer):
 	"""Output with embedding data"""
 	class Meta:
 		model = ResumeEmbedding
-		fields = ['resume_id', 'semantic_text', 'embedding', 'created_at', 'updated_at']
+		fields = ['resume_id', 'user_id', 'semantic_text', 'embedding', 'created_at', 'updated_at']
 		read_only_fields = ['created_at', 'updated_at']
 
 
 class ResumeJSONInputSerializer(serializers.Serializer):
 	"""Input serializer for storing canonical resume JSON (or parsed_json alias)."""
 	resume_id = serializers.IntegerField(required=True)
+	user_id = serializers.IntegerField(required=False, allow_null=True)
 	resume_json = serializers.JSONField(required=False)
 	parsed_json = serializers.JSONField(required=False)
 
@@ -35,6 +37,6 @@ class ResumeJSONSerializer(serializers.ModelSerializer):
 	"""Output serializer for stored resume JSON"""
 	class Meta:
 		model = ResumeJSON
-		fields = ['resume_id', 'resume_json', 'created_at', 'updated_at']
+		fields = ['resume_id', 'user_id', 'resume_json', 'created_at', 'updated_at']
 		read_only_fields = ['created_at', 'updated_at']
 

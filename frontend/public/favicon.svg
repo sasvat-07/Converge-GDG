@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Converge">
+  <rect width="64" height="64" rx="6" fill="#191919"/>
+  <!-- Four kinds of project (hackathon, research, startup, open source) meeting at one point. -->
+  <path d="M13 10h38L32 29z" fill="#d71e1e"/>
+  <path d="M54 13v38L35 32z" fill="#1e4bd7"/>
+  <path d="M51 54H13l19-19z" fill="#ffe927"/>
+  <path d="M10 51V13l19 19z" fill="#0c7866"/>
+</svg>

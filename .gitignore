@@ -1,6 +1,30 @@
-# IDE
+# IDE / OS
 .idea/
-
-# OS
+.vscode/
+*.swp
 .DS_Store
 Thumbs.db
+
+# Secrets — only *.example files are committed
+.env
+.env.*
+!.env.example
+**/src/main/resources/application.properties
+**/src/main/resources/application-local.yml
+
+# Local database volumes (never commit DB data)
+postgres_data/
+backend/chatbot/data/
+/data/
+
+# Generated
+converge/staticfiles/
+**/node_modules/
+**/dist/
+**/target/
+playwright-report/
+test-results/
+coverage/
+
+# tasteskill working files (direction sheet, inspector screenshots, notes)
+.taste-skill/

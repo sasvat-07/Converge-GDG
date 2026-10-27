@@ -1,0 +1,210 @@
+/* ================================================================== */
+/*  2. SIDEBAR + MOBILE HEADER                                        */
+/* ================================================================== */
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--sidebar-width);
+  height: 100dvh;
+  /* The sidebar is the one charcoal poster block in the app, in both themes. Its children read
+     these local values instead of the page's. */
+  background: var(--sidebar-bg);
+  color-scheme: dark;
+  --text-primary: #f4f4f2;
+  --text-secondary: #d6d6d3;
+  --text-muted: #a8a8a4;
+  --bg-hover: #2e2e2e;
+  --bg-card: #262626;
+  --surface: #262626;
+  --surface-2: #2e2e2e;
+  --ink: #f4f4f2;
+  --muted: #a8a8a4;
+  --accent-text: #4cc3ab;
+  --accent-contrast: #4cc3ab;
+  display: flex;
+  flex-direction: column;
+  z-index: 100;
+  transition: transform var(--transition-base), background-color var(--transition-base);
+}
+
+/* ---- brand ---- */
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 1.15rem 1.25rem;
+  flex-shrink: 0;
+}
+
+.sidebar-brand h2 {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  letter-spacing: var(--tracking-tight);
+  color: var(--text-primary);
+}
+
+/* Close button for the mobile drawer. Hidden by default and revealed
+   only inside an open drawer on small screens — see the media query at
+   the end of this section. Previously this was an inline style in the
+   component, which meant it could not respond to viewport size. */
+.sidebar-close {
+  display: none;
+  margin-left: auto;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-muted);
+  padding: 5px;
+  border-radius: var(--radius-sm);
+  transition: color var(--transition-fast), background var(--transition-fast);
+}
+
+.sidebar-close:hover {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+
+/* ---- nav ---- */
+.sidebar-nav {
+  flex: 1;
+  padding: 0.875rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font-size: var(--fs-base);
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  position: relative;
+  /* Only the properties that actually change are transitioned. `all` would
+     also animate layout properties, which is wasted work every frame. */
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.sidebar-link:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.sidebar-link-icon {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: var(--text-muted);
+  transition: color var(--transition-fast);
+}
+
+.sidebar-link-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.sidebar-link:hover .sidebar-link-icon {
+  color: var(--text-secondary);
+}
+
+.sidebar-link-label {
+  /* min-width: 0 + overflow lets a long label ellipsis instead of pushing
+     the badge out of the sidebar. */
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- active nav item ---- */
+/* The current page is a filled block in the action colour. */
+.sidebar-link.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.sidebar-link.active .sidebar-link-icon,
+.sidebar-link.active:hover .sidebar-link-icon {
+  color: var(--accent-ink);
+}
+
+.sidebar-link.active:hover {
+  background: var(--accent-strong);
+  color: var(--accent-ink);
+}
+
+.sidebar-badge {
+  margin-left: auto;
+  background: var(--danger);
+  color: var(--text-on-accent);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  line-height: 1.5;
+  padding: 0 6px;
+  border-radius: var(--radius-full);
+  min-width: 19px;
+  text-align: center;
+  flex-shrink: 0;
+  /* tabular-nums makes every digit the same width, so a badge going from
+     9 to 10 does not make the layout twitch. */
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- footer ---- */
+.sidebar-footer {
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  flex-shrink: 0;
+}
+
+/* ---- mobile drawer behaviour ---- */
+.sidebar-overlay {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    /* Parked off-screen to the left; .open slides it in. Animating
+       transform (rather than `left`) keeps the slide on the compositor,
+       so it stays smooth on low-end phones. */
+    transform: translateX(-100%);
+    box-shadow: var(--shadow-overlay); /* taste-skill-ignore: a real overlay */
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  /* A closed drawer is off-screen; also take it out of the tab order and the accessibility
+     tree once the slide-out transition has finished. */
+  .sidebar:not(.open) {
+    visibility: hidden;
+    transition: transform var(--transition-base), visibility 0s linear 220ms;
+  }
+
+  /* Only reveal the close button once the drawer is actually open. */
+  .sidebar.open .sidebar-close {
+    display: flex;
+  }
+
+  .sidebar-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(17, 17, 17, 0.6);
+    z-index: 99;
+    animation: fadeIn 0.2s ease both;
+  }
+}
+

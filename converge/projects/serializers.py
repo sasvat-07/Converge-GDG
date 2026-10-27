@@ -1,4 +1,5 @@
 from rest_framework import serializers
+
 from .models import ProjectEmbedding, ProjectJSON
 
 
@@ -6,7 +7,7 @@ class ProjectEmbeddingInputSerializer(serializers.Serializer):
 	"""Input for embedding generation"""
 	project_id = serializers.IntegerField(required=True)
 	parsed_json = serializers.JSONField(required=True)
-	
+
 #This is a simple serializer for input data when generating project embeddings.
 #it simply takes project_id and parsed_json as input fields
 #from the incoming request in json format.

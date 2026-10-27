@@ -1,0 +1,91 @@
+/* ================================================================== */
+/*  1. SHELL LAYOUT                                                   */
+/* ================================================================== */
+
+.app-shell {
+  display: flex;
+  min-height: 100dvh;
+}
+
+.app-main {
+  flex: 1;
+  margin-left: var(--sidebar-width);
+  min-height: 100dvh;
+  /* min-width: 0 lets this flex child shrink below the intrinsic width of
+     its content. Without it, a wide table or long unbroken string inside
+     a page would force the whole shell wider and create a horizontal
+     scrollbar on the body. */
+  min-width: 0;
+  transition: margin-left var(--transition-base);
+}
+
+@media (max-width: 768px) {
+  .app-main {
+    margin-left: 0;
+  }
+}
+
+.page-container {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: 2.25rem 2rem 4rem;
+  animation: fadeIn 0.35s var(--ease-spring) both;
+}
+
+@media (max-width: 768px) {
+  .page-container {
+    padding: 1.5rem 1.25rem 3rem;
+  }
+}
+
+/* ---- page header ---- */
+.page-header {
+  margin-bottom: 1.75rem;
+}
+
+.page-header h1 {
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+  letter-spacing: var(--tracking-tighter);
+  color: var(--text-primary);
+  /* The previous version ran an infinite gradient animation on every page
+     title. It repainted forever, competed with the actual content for
+     attention, and made the text unreadable mid-cycle in some frames.
+     A solid, well-tracked heading reads as more considered, not less. */
+}
+
+.page-header p {
+  color: var(--text-secondary);
+  margin-top: 0.35rem;
+  font-size: var(--fs-md);
+}
+
+@media (min-width: 768px) {
+  .page-header h1 {
+    font-size: var(--fs-3xl);
+  }
+}
+
+/* ---- section heading (a row of "Title ............ [action]") ---- */
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.section-heading h2 {
+  font-size: var(--fs-xl);
+  font-weight: 650;
+  letter-spacing: var(--tracking-tight);
+  color: var(--text-primary);
+}
+
+/* ---- a horizontal row of actions ---- */
+.action-row {
+  display: flex;
+  gap: 0.625rem;
+  flex-wrap: wrap;
+  margin-bottom: 2rem;
+}

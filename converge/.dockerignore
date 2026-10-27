@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+**/__pycache__
+*.pyc
+research/
+staticfiles/
+media/
+tests/
+.pytest_cache/
+.venv/
+venv/

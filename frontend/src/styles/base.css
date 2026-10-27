@@ -1,0 +1,327 @@
+/* ================================================================== */
+/*  RESET                                                             */
+/* ================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  min-height: 100dvh;
+  width: 100%;
+}
+
+html {
+  /* Anchors and scrollIntoView() glide instead of jumping. The
+     reduced-motion block at the bottom of this file turns it off for
+     users who ask for less animation. */
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-primary);
+  /* The theme swap is animated so toggling dark mode fades rather than
+     snapping. Only these two properties transition — animating "all"
+     on <body> would drag every inherited property with it. */
+  transition: background-color var(--transition-base), color var(--transition-base);
+}
+
+a {
+  color: var(--accent-contrast);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+a:hover {
+  color: var(--accent);
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+/* Form controls do not inherit the page font by default — this is the
+   one-line fix that stops inputs and buttons rendering in Arial. */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+/* Headings inherit the tightened tracking rather than each component
+   having to remember to set it. */
+h1,
+h2,
+h3,
+h4 {
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.25;
+}
+
+/* ================================================================== */
+/*  FOCUS VISIBILITY                                                  */
+/* ================================================================== */
+/*
+   :focus-visible is the modern focus selector. The browser applies it
+   only when focus should actually be *shown* — i.e. keyboard/assistive
+   navigation — and skips it for mouse clicks. That means we get a clear
+   keyboard ring without the "ugly outline after clicking a button"
+   problem that made people delete focus styles entirely.
+
+   Never remove this. It is how keyboard users know where they are.
+   ================================================================== */
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* Suppress the default ring only where focus should NOT be visible,
+   leaving :focus-visible above to do the real work. */
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* ================================================================== */
+/*  SCROLLBAR                                                         */
+/* ================================================================== */
+
+* {
+  /* Standards-based scrollbar styling (Firefox and modern Chromium). */
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-default) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-default);
+  border-radius: var(--radius-full);
+  /* A transparent border plus background-clip creates padding around
+     the thumb, so it floats in the gutter instead of filling it. */
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-hover);
+  background-clip: content-box;
+}
+
+/* ================================================================== */
+/*  UTILITIES                                                         */
+/* ================================================================== */
+
+/* Visually hidden but still announced by screen readers. Use for text
+   that gives context to an icon-only control. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Clamps text to a fixed number of lines with an ellipsis. Set
+   --lines to override the default of 2. */
+.clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: var(--lines, 2);
+  line-clamp: var(--lines, 2);
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ================================================================== */
+/*  ANIMATIONS                                                        */
+/* ================================================================== */
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInScale {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes pulse {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes skeleton-breathe {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes float {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.45s var(--ease-spring) both;
+}
+
+/* ---- skeleton loading placeholders ---- */
+/*
+   A skeleton is a grey shape shown where content will land. It reads as
+   "this is loading" far better than a lone spinner, because the layout
+   is already in its final shape — nothing jumps when the data arrives.
+   It breathes (opacity only) on one flat tone.
+*/
+.skeleton {
+  background-color: var(--surface-2);
+  animation: skeleton-breathe 1.4s ease-in-out infinite;
+  border-radius: var(--radius-md);
+  /* Skeletons are decorative; keep them out of the a11y tree. */
+  pointer-events: none;
+}
+
+.skeleton-text {
+  height: 0.75rem;
+  border-radius: var(--radius-full);
+}
+
+.skeleton-title {
+  height: 1.1rem;
+  width: 60%;
+  border-radius: var(--radius-full);
+}
+
+.skeleton-chip {
+  height: 1.25rem;
+  width: 3.5rem;
+  border-radius: var(--radius-full);
+}
+
+.skeleton-avatar {
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+}
+
+/* ================================================================== */
+/*  REDUCED MOTION                                                    */
+/* ================================================================== */
+/*
+   Some people get motion sickness or migraines from animation, and set
+   "reduce motion" in their OS. Honouring it is a genuine accessibility
+   requirement, not a nicety.
+
+   WHY 0.01ms AND NOT `animation: none`?
+   Several components in this app start at opacity: 0 and rely on an
+   entrance animation with `fill-mode: forwards` to become visible.
+   Killing the animation outright would leave that content permanently
+   invisible. Collapsing the duration instead lets the animation run to
+   its final frame instantly — the content appears, with no motion.
+   ================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Transforms are the motion people actually notice. Neutralise the
+     hover-lift on cards while leaving colour feedback intact. */
+  .project-card:hover,
+  .stat-card:hover,
+  .suggestion-card:hover,
+  .suggestion-card-lg:hover,
+  .find-teammates-btn:hover:not(:disabled),
+  .btn:hover:not(:disabled) {
+    transform: none !important;
+  }
+}

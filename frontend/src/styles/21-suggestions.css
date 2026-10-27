@@ -1,0 +1,291 @@
+/* ================================================================== */
+/*  21. TEAMMATE SUGGESTIONS                                          */
+/* ================================================================== */
+
+/* ---- loading / empty states ---- */
+.suggestions-loading{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 45vh;
+  gap: 0.85rem;
+  padding: 2rem;
+  animation: fadeIn 0.45s ease both;
+}
+
+.suggestions-loading h2{
+  font-size: var(--fs-xl);
+  font-weight: 650;
+  color: var(--text-primary);
+}
+
+/* ---- section header ---- */
+.suggestions-section {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  animation: fadeIn 0.4s var(--ease-spring) both;
+}
+
+.suggestions-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.suggestions-count {
+  font-size: var(--fs-base);
+  font-weight: 400;
+  color: var(--text-muted);
+  margin-left: 0.4rem;
+}
+
+/* ---- the "find teammates" call to action ---- */
+.find-teammates-cta {
+  background: var(--accent-tint);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  text-align: center;
+  margin-top: 1rem;
+}
+
+/* Compact variant, used for the "no candidates found — try again" state
+   where there is no icon or heading to make room for. */
+.find-teammates-cta--compact {
+  padding: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.find-teammates-cta-icon {
+  width: 48px;
+  height: 48px;
+  background: var(--accent);
+  color: var(--text-on-accent);
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 0.9rem;
+}
+
+.find-teammates-cta h3 {
+  font-size: var(--fs-xl);
+  font-weight: 650;
+  letter-spacing: var(--tracking-tight);
+  color: var(--text-primary);
+  margin-bottom: 0.4rem;
+}
+
+.find-teammates-cta p {
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  margin-bottom: 1.15rem;
+}
+
+.find-teammates-btn {
+  background: var(--accent);
+  color: var(--text-on-accent);
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 0.8rem 1.4rem;
+  font-size: var(--fs-md);
+  font-weight: 650;
+  font-family: var(--font-sans);
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  transition: box-shadow var(--transition-fast), transform var(--transition-fast);
+}
+
+.find-teammates-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.find-teammates-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.find-teammates-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ---- suggestion card grids ---- */
+.suggestions-grid,
+.suggestions-grid-lg {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+@media (max-width: 480px) {
+
+  .suggestions-grid,
+  .suggestions-grid-lg {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Both the compact and large suggestion cards share their surface,
+   elevation and interaction treatment. */
+.suggestion-card,
+.suggestion-card-lg {
+  position: relative;
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  padding: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  cursor: pointer;
+  transition: border-color var(--transition-base), box-shadow var(--transition-base),
+    transform var(--transition-base);
+}
+
+.suggestion-card {
+  opacity: 0;
+  animation: fadeIn 0.4s var(--ease-spring) both;
+}
+
+.suggestion-card:hover,
+.suggestion-card-lg:hover {
+  border-color: var(--accent-border);
+  transform: translateY(-3px);
+}
+
+.suggestion-card:focus-visible,
+.suggestion-card-lg:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-offset);
+}
+
+/* An already-invited candidate is marked with the success colour so the
+   owner can see at a glance who they have contacted. */
+.suggestion-card--invited,
+.suggestion-card-lg.suggestion-card--invited {
+  border-color: var(--success-border);
+  background: var(--success-bg);
+}
+
+.suggestion-card--invited:hover,
+.suggestion-card-lg.suggestion-card--invited:hover {
+  border-color: var(--success);
+}
+
+/* ---- card header ---- */
+.suggestion-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.suggestion-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.suggestion-name,
+.suggestion-name-lg {
+  font-weight: 650;
+  letter-spacing: var(--tracking-tight);
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.suggestion-name {
+  font-size: var(--fs-md);
+}
+
+.suggestion-name-lg {
+  font-size: var(--fs-lg);
+}
+
+.suggestion-email {
+  display: block;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.suggestion-invited-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-full);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  background: var(--success-bg);
+  color: var(--success-strong);
+  flex-shrink: 0;
+}
+
+/* ---- score bars ---- */
+.suggestion-scores {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.7rem 0.75rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+}
+
+.suggestion-score-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.suggestion-score-label {
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  color: var(--text-muted);
+  width: 38px;
+  flex-shrink: 0;
+}
+
+.suggestion-score-track {
+  flex: 1;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--neutral-bg);
+  overflow: hidden;
+}
+
+.suggestion-score-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  /* The width is set inline from the score, so this transition animates
+     the bar filling up when the data arrives. */
+  transition: width 0.7s var(--ease-spring);
+}
+
+.suggestion-score-value {
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  color: var(--text-primary);
+  width: 32px;
+  text-align: right;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
