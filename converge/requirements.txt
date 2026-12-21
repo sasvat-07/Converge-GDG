@@ -10,4 +10,4 @@ whitenoise==6.6.0
 django-cors-headers==4.3.1
 # Transitive packages pinned to security-patched releases
 urllib3>=2.8.0
-msgpack>=1.2.1
+msgpack>=1.2.4
