@@ -2,7 +2,7 @@ Django==5.2.17
 djangorestframework==3.16.1
 psycopg2-binary==2.9.11
 python-decouple==3.8
-google-genai>=1.0.0
+google-genai>=3.11.1
 numpy==2.1.2
 scikit-learn==1.5.2
 gunicorn==23.0.0
