@@ -9,7 +9,7 @@ RUN mvn -B -ntp -q -o -DskipTests package \
     && cp target/converge-api-*.jar /workspace/app.jar
 
 # ---- runtime -----------------------------------------------------------------------------
-FROM eclipse-temurin:17-jre-jammy
+FROM eclipse-temurin:25-jre-jammy
 
 LABEL org.opencontainers.image.title="converge-api" \
       org.opencontainers.image.description="Converge core API (Spring Boot)" \
